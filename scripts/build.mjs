@@ -27,9 +27,10 @@ function buildSong(slug) {
   const part = name => read(join(src, name))
   const runtime = JSON.parse(part('runtime.json'))
   const template = part('studio.html')
-  const theme = part('style.css') + navigation
+  const theme = part('style.css') + navigation + read('studio/midi.css') + read('studio/session.css')
   const synths = part('synths.js')
-  const compiler = read(join('vendor', runtime.compiler))
+  // Keep the knobs with the compiler. Its worker needs them for live edits.
+  const compiler = [read(join('vendor', runtime.compiler)), part('knobs.js'), read('studio/knobs.js')].join('\n')
   const bank = read(join('vendor', runtime.bank))
   const studio = part('studio.js')
   const score = escape(part('score.strudel'))
@@ -51,14 +52,15 @@ function buildSong(slug) {
     '<script id="patch-compiler">' + compiler + '</script>',
     '<script>' + bank + '</script>',
     '<script type="application/json" id="trackPreview">' + preview + '</script>',
-    '<script>' + studio + '</script>'
+    '<script>' + studio + '</script>',
+    '<script>' + ['midi', 'clips', 'session'].map(name => read('studio/' + name + '.js')).join('\n') + '</script>'
   ].join('\n')
   const values = { ART: art, BACK: back, SCORE: score, STYLE: theme, SCRIPTS: scripts }
   const html = template.replace(/@@([A-Z]+)@@/g, (_, key) => {
     if (!(key in values)) throw Error('Unknown template field ' + key)
     return values[key]
   })
-  if (html.split('</script>').length !== 8) throw Error(slug + ' has an unexpected closing script tag')
+  if (html.split('</script>').length !== 9) throw Error(slug + ' has an unexpected closing script tag')
   writeFileSync(join(dest, 'index.html'), html)
   console.log(slug + ' · ' + notes.length + ' scheduled notes')
 }
