@@ -545,7 +545,7 @@ function createSynthEditor({sources,onApply,onHear,splitBank}) {
   const markers=Array.from(document.querySelectorAll('nav button'))
   const params={...Arrival.defaults}
   const buffered = new URLSearchParams(location.search).get('engine') === 'buffered'
-  if(location.protocol==='file:' || buffered)el('status').textContent='Ready · local'
+  if(location.protocol==='file:' || buffered)el('status').textContent='Ready · buffered'
   let source=original, engine, score, busy=false, playing=false, paused=false, seeking=false
   let cursor=0,lastPart=-1
   const mix=[
@@ -700,7 +700,7 @@ function createSynthEditor({sources,onApply,onHear,splitBank}) {
     status(state?'SuperSonic live':paused?'Paused':'Ready')
     if (engine) {
       el('status').dataset.engine=engine.mode
-      el('status').title=engine.mode==='buffered'?'SuperSonic WASM · local audio buffers':'SuperSonic WASM · AudioWorklet'
+      el('status').title=engine.mode==='buffered'?'SuperSonic WASM · live buffered synthesis':'SuperSonic WASM · AudioWorklet'
     }
   }
   function lock(state){
@@ -713,16 +713,17 @@ function createSynthEditor({sources,onApply,onHear,splitBank}) {
     paused=false
     live(false)
     status('Playback error')
-    engine?.stop().catch(()=>{})
+    const failed=engine
+    engine=undefined
+    failed?.dispose().catch(()=>{})
   }
   function ended(){cursor=0;paused=false;live(false);show(0);status('Finished')}
   async function begin(t,refresh=false){
     if(busy)return
     lock(true)
     try{
-      el('bounce').pause()
-      if(!el('warning').hidden&&score)configure(score)
       el('warning').hidden=true
+      el('issue').textContent=''
       const startEngine=engine ? engine.audioContext.resume().then(()=>engine) :
         makeSonic({defs:definitions, buffered, onStatus:status, onEnded:ended, onError:report,
           scsynthOptions:{randomSeed:32174,maxWireBufs:512}})
@@ -782,13 +783,9 @@ function createSynthEditor({sources,onApply,onHear,splitBank}) {
     if(busy)return
     cursor=Math.max(0,Math.min(t,+path.max-.1))
     seeking=false
-    if(!el('warning').hidden){
-      el('bounce').currentTime=cursor
-      show(cursor)
-    }else if(playing)begin(cursor)
+    if(playing)begin(cursor)
     else {
-      // The next play starts from the new cursor rather than resuming
-      // the frozen engine at its old position.
+      // A seek during pause invalidates the frozen playhead.
       if(paused)paused=false
       show(cursor)
     }
@@ -812,9 +809,6 @@ function createSynthEditor({sources,onApply,onHear,splitBank}) {
     a.click()
     setTimeout(()=>URL.revokeObjectURL(a.href),3000)
   }
-  const bounce=el('bounce')
-  bounce.onplay=()=>{roll.load(preview);path.max=preview.duration}
-  bounce.onseeked=()=>{if(!el('warning').hidden)show(bounce.currentTime)}
   document.addEventListener('keydown',e=>{
     if(e.code!=='Space'||e.metaKey||e.altKey||e.ctrlKey||e.repeat||
         e.target.closest('input,textarea,button,select,summary,[contenteditable=true]'))return
@@ -822,7 +816,6 @@ function createSynthEditor({sources,onApply,onHear,splitBank}) {
     play.click()
   })
   function redraw(){
-    if(!bounce.paused&&!el('warning').hidden&&!seeking)show(bounce.currentTime)
     if(playing&&!seeking&&!busy){cursor=engine.time();show(cursor)}
     requestAnimationFrame(redraw)
   }

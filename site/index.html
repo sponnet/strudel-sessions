@@ -8,7 +8,7 @@
   <meta name="description" content="Listen to electronic tracks rebuilt in Strudel and SuperSonic. Open a studio to change the score, shape the synths and hear your edits live.">
   <link rel="icon" href="./assets/icon.svg">
   <link rel="stylesheet" href="./styles.css">
-  <script defer src="./player.js"></script>
+  <script type="module" src="./player.js"></script>
 </head>
 <body>
   <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -26,7 +26,7 @@
     <div class="intro">
       <div>
         <h1>Live sessions<span>.</span></h1>
-        <p>Listen to the mixes or open a studio to edit the music live.</p>
+        <p>Your browser synthesizes each track live. Open a studio to edit it.</p>
       </div>
       <button class="primary" id="all"><svg aria-hidden="true"><use href="#play"/></svg><span>Play all</span></button>
     </div>
@@ -38,7 +38,7 @@
       <span>Built with <a href="https://strudel.cc/">Strudel</a> and <a href="https://github.com/samaaron/supersonic">SuperSonic</a></span>
     </div>
   </main>
-  <section class="player" aria-label="Mix player" hidden>
+  <section class="player" data-engine="@@ENGINE@@" aria-label="Live player" hidden>
     <div class="wrap controls">
       <a class="now" id="current">
         <img id="thumbnail" alt="" width="50" height="50">
@@ -64,11 +64,10 @@
     </div>
     <div role="status" id="notice"></div>
   </section>
-  <audio id="audio" preload="none"></audio>
   <dialog aria-labelledby="about-title">
     <form method="dialog"><button aria-label="Close" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button></form>
     <h2 id="about-title">About the sessions</h2>
-    <p>Each track is a synthesized interpretation. Press play on a cover to hear the mix, or select the title to open its studio.</p>
+    <p>Press play on a cover to start the synths. Select a title to open its studio and edit the music as it plays.</p>
     <p><strong>Strudel</strong> sets the notes and rhythms. <strong>SuperSonic</strong> turns them into sound. Change the score or a synth, adjust the mix, and follow each part as it plays.</p>
   </dialog>
 </body>

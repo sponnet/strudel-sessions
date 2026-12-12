@@ -14,11 +14,11 @@ function indexClips(score, laneOf, laneCount, controlsOf) {
     // A seek can add copies of sounding notes with length 0. Skip those.
     if (event[1] !== '/s_new' || event[2] === 'ar_mix' || !(length > 0)) return
     const at = Math.floor((event[0] - pickup) / bar + .002)
-    if (at < 0) return
     const lane = lanes[laneOf(event, index, score)]
     if (!lane) return
     const note = { event, length, at, offset: event[0] - pickup - at * bar }
-    ;(lane.bars[at] ||= []).push(note)
+    // A pickup note has no clip, but it can still sound in the first bars.
+    if (at >= 0) (lane.bars[at] ||= []).push(note)
     if (note.offset + length > bar + clipTail && controlsOf(event[2])?.includes('dur')) lane.held.push(note)
     bars = Math.max(bars, at + 1)
   })

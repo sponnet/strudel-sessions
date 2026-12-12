@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { testSession } from './test-session.mjs'
 import { songs } from './songs.mjs'
 
 process.chdir(join(import.meta.dirname, '..'))
@@ -8,7 +9,7 @@ const read = file => readFileSync(file, 'utf8')
 
 // The exported studios have a fixed data format. Check the browser inputs,
 // including the compiler that the live editor copies into its worker.
-function checkStudio(slug) {
+async function checkStudio(slug) {
   const song = file => read('songs/' + slug + '/' + file)
   const dist = file => 'dist/' + slug + '/' + file
   const files = JSON.parse(song('runtime.json'))
@@ -16,14 +17,14 @@ function checkStudio(slug) {
   const online = read(dist('index.html'))
   const check = (ok, detail) => assert(ok, slug + ' · ' + detail)
 
-  for (const name of ['bridge.js', 'mix.mp3', 'art.svg']) {
+  for (const name of ['bridge.js', 'art.svg']) {
     const data = readFileSync(dist(name))
     check(data.length && data.equals(readFileSync('songs/' + slug + '/' + name)), name)
   }
   check(online.includes('href="../"'), 'missing home link')
   check(online.includes('href="../assets/icon.svg"'), 'missing icon')
   check(!/<a\b[^>]*\sdownload\b|data:audio\/mpeg|source\.zip/i.test(online), 'unexpected download in the studio')
-  check(/<audio[^>]+src="\.\/mix\.mp3"/.test(online), 'missing fallback mix')
+  check(!/<audio\b|\.mp3\b|\bbounce\b/.test(online), 'prerecorded playback in studio')
   check(online.includes('src="./bridge.js"'), 'missing bridge')
   check(online.includes('src="../assets/' + files.engine + '"'), 'missing audio engine')
   check(read('dist/assets/' + files.engine) === engine, 'engine differs from source')
@@ -46,17 +47,20 @@ function checkStudio(slug) {
   const { PatchTools: tools, trackKnobs: { lanes }, liveKnobs: { knobs, mapEvents, laneOf, controlsOf }, indexClips, createClipPlayer } =
     Function(compiler + '\n' + clips + '\nreturn { PatchTools, trackKnobs, liveKnobs, indexClips, createClipPlayer }')()
   const voices = tools.splitBank(synths)
-  const keys = {}
+  // The homepage has no track knobs, so it compiles the synths as written.
+  const plain = Function(read('vendor/' + files.compiler) + '\nreturn PatchTools')()
+  const keys = {}, compiled = {}
   for (const [name, code] of Object.entries(voices)) {
     const patch = tools.compile(name, code)
     check(patch.bytes.length > 0, 'empty synth ' + name)
     keys[name] = patch.keys
+    compiled[name] = plain.compile(name, code).bytes
   }
 
   // Every track needs working knobs, and every knob needs a synth that uses it.
   check(lanes.length === song('studio.js').match(/const tracks=\[([\s\S]*?)\]\.map/)[1].match(/#[0-9a-f]{6}/g).length, 'knobs and tracks differ')
   for (const [name] of Object.entries(voices)) {
-    check(name === 'ar_mix' || lanes.some(([names]) => names.includes(name)), name + ' has no track knobs')
+    check(name === 'ar_mix' || lanes.some(([names, , fixed = []]) => names.includes(name) || fixed.includes(name)), name + ' has no track')
   }
   for (const { lane, type, control } of knobs) {
     for (const name of lanes[lane][0]) check(voices[name], 'unknown synth ' + name + ' in the knobs')
@@ -76,7 +80,8 @@ function checkStudio(slug) {
     events: notes.map(([start, voice, , freq]) => [start, '/s_new', voice, 1, 0, 101, 'freq', freq]) }
   for (const event of mapEvents(score, {}).events) {
     const links = event.slice(8)
-    check(links.includes('k_level'), 'no level knob for ' + event[2])
+    const fixed = lanes.some(([, , names = []]) => names.includes(event[2]))
+    check(links.includes('k_level') !== fixed, 'wrong level knob for ' + event[2])
     for (let i = 0; i < links.length; i += 2) {
       const knob = knobs.find(k => 'c' + k.bus === links[i + 1])
       check('k_' + knob?.type === links[i] && lanes[knob.lane][0].includes(event[2]), 'wrong knob for ' + event[2])
@@ -114,19 +119,24 @@ function checkStudio(slug) {
   const once = [5, 6, 7, 8].map(i => player.nextBar(session, i * bar))
   check(onsets(once[0]) && onsets(once[1]) && !onsets(once[2]) && !onsets(once[3]) && once[2].changed.includes(full), 'clip does not play once')
 
+  await testSession(slug, compiled, duration, notes)
   console.log(slug + ' · ' + Object.keys(voices).length + ' synths · ' + notes.length + ' events')
 }
 
-const pages = readdirSync('dist', { recursive: true }).filter(file => /\.(html|zip)$/.test(file))
+const files = readdirSync('dist', { recursive: true })
+assert(!files.some(file => /\.(mp3|wav|m4a|ogg|flac)$/i.test(file)), 'Unexpected audio file')
+const pages = files.filter(file => /\.(html|zip)$/.test(file))
 assert.deepEqual(pages.sort(), ['index.html', ...Object.keys(songs).map(slug => join(slug, 'index.html'))].sort())
 const home = read('dist/index.html')
-assert(!/Download HTML|offline/i.test(home), 'outdated homepage text')
+assert(!/Download HTML|offline|<audio|\.mp3/i.test(home + read('dist/player.js') + read('dist/live.js')), 'outdated homepage text')
+const engine = home.match(/data-engine="\.\/(assets\/engine-[a-f0-9]+\.js)"/)?.[1]
+assert(engine && read('dist/' + engine).includes('globalThis.makeSonic'))
 for (const name of ['styles.css', 'player.js', 'assets/icon.svg']) {
   assert(home.includes('"./' + name + '"') && read('dist/' + name).length, 'Missing ' + name)
 }
 for (const slug of Object.keys(songs)) {
   assert(home.includes('href="./' + slug + '/"'), 'Missing studio link for ' + slug)
   assert(home.includes('src="./' + slug + '/art.svg"'), 'Missing cover for ' + slug)
-  checkStudio(slug)
+  await checkStudio(slug)
 }
-console.log('Verified the homepage, four studio routes, live synths and playback assets.')
+console.log(`Verified the homepage, ${Object.keys(songs).length} studio routes, live synths and playback assets.`)

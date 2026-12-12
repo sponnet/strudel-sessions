@@ -11,7 +11,7 @@ const { values, positionals } = parseArgs({
 })
 const folder = resolve(values.from)
 process.chdir(join(import.meta.dirname, '..'))
-const selected = positionals.length ? positionals : Object.keys(songs)
+const selected = positionals.length ? positionals : Object.keys(songs).filter(slug => songs[slug])
 mkdirSync('vendor', { recursive: true })
 
 // Some pages use slightly different engines. Only share byte-identical files.
@@ -24,8 +24,8 @@ function vendor(name, text) {
 
 for (const slug of selected) {
   if (!Object.hasOwn(songs, slug)) throw Error('Unknown song ' + slug)
+  if (!songs[slug]) throw Error('Edit the native studio directly in songs/' + slug)
   const base = join(folder, songs[slug])
-  const mix = readFileSync(base + '.mp3')
   let page = readFileSync(base + '.html', 'utf8')
   function extract(pattern, replacement) {
     const found = page.match(pattern)
@@ -39,14 +39,14 @@ for (const slug of selected) {
       !tags[3][1].includes('patch-compiler') || !tags[5][1].includes('trackPreview')) {
     throw Error('Unexpected script layout in ' + base + '.html')
   }
-  const [engine, bridge, synths, compiler, bank, , studio] = tags.map(m => m[2])
+  const [engine, bridge, synths, compiler, bank] = tags.map(m => m[2])
   const engineFiles = {
     engine: vendor('engine', engine),
     compiler: vendor('compiler', compiler),
     bank: vendor('bank', bank)
   }
   page = page.slice(0, tags[0].index) + '@@SCRIPTS@@\n</body>\n</html>\n'
-  const style = extract(/<style>([\s\S]*?)<\/style>/, '<style>@@STYLE@@</style>')
+  extract(/<style>([\s\S]*?)<\/style>/, '<style>@@STYLE@@</style>')
   let art = extract(/(<svg class="art"[^>]*>[\s\S]*?<\/svg>)/, '@@ART@@')
   if (!art.includes('xmlns=')) art = art.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')
   const score = readFileSync(base + '.strudel', 'utf8')
@@ -58,16 +58,16 @@ for (const slug of selected) {
     .replace(/<link rel="icon"[^>]*>/, '')
     .replace('<title>', '<link rel="icon" href="../assets/icon.svg">\n<title>')
     .replace('<div class="row top">', '<div class="row top">\n@@BACK@@')
-    .replace('src="' + songs[slug] + '.mp3"', 'src="./mix.mp3"')
+    .replace(/<div id="warning"[^\n]*/, '<div id="warning" role="alert" hidden><div id="issue"></div><div>Press Play to retry. If playback still fails, reload the page.</div></div>')
     .replace(/(<a href="https:\/\/github.com\/samaaron\/supersonic">[^<]+<\/a>)[\s\S]*?<\/footer>/,
       '$1</span>\n</footer>')
-  if (!page.includes('@@BACK@@') || !page.includes('src="./mix.mp3"')) throw Error('Incomplete studio for ' + slug)
+  if (!page.includes('@@BACK@@') || !page.includes('id="issue"') || page.includes('<audio')) throw Error('Incomplete studio for ' + slug)
   const dir = join('songs', slug)
   mkdirSync(dir, { recursive: true })
   for (const [file, content] of Object.entries({
-    'studio.html': page, 'style.css': style, 'art.svg': art, 'bridge.js': bridge,
-    'score.strudel': score, 'synths.js': synths, 'studio.js': studio,
-    'mix.mp3': mix,
+    // Keep the site's live-only transport controls and styles.
+    'studio.html': page, 'art.svg': art, 'bridge.js': bridge,
+    'score.strudel': score, 'synths.js': synths,
     'runtime.json': JSON.stringify(engineFiles, null, 2) + '\n'
   })) writeFileSync(join(dir, file), content)
   console.log('Imported', slug)

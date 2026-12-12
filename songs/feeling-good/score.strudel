@@ -1,0 +1,153 @@
+// Feeling Good · Hypaton & David Guetta
+// 126 BPM, a two-beat string pickup, then 103 bars.
+// Each part starts at a bar number from the section map at the bottom.
+const bpm = 126
+setcpm(bpm / 4)
+const at = (bar, length, part) =>
+  arrange([.5 + bar, silence], [length, part], [108, silence])
+
+// WORDLESS LEAD
+// Each tuple is [beats, pitch, vowel, ending vowel, glide, breath, strength].
+// Vowels run from 0 to 4 through oo, oh, ah, eh and ee.
+const sing = (...line) => {
+  const count = line.reduce((n, row) => n + row[0], 0)
+  const cells = line.map(([beats, pitch, vowel=2, end=vowel, bend=0, air=1, power=1]) =>
+    [beats, pitch ? pure({s:'fgvoice', note:pitch, bend, vowel, end, air,
+      gain:.346 * power, room:.435, vibrato:.96}) : silence])
+  return timeCat(...cells, [8-count, silence]).slow(2)
+}
+const flight = sing(
+  [.98,'eb3',2.85,2.1,-.8,1.05], [.7,'gb3',2.1,3.8,-1.7,1.35],
+  [.52,'ab3',3.65,3.2,-1,.52,.79], [2.26,'bb3',2.2,3.85,-1.8,1.35,1.08])
+const answer = sing(
+  [.38,'gb3',.21,.38,-2.1,.69,.78], [.86,'eb3',2.56,.84,2.1,.57],
+  [.49,'gb3',2,.38,-2.3,1.2], [.56,'ab3',2.2,3.85,-1.1,.3],
+  [2.54,'bb3',3.86,3.2,-1.6,1.5,1.11])
+const daylight = sing(
+  [.84,'eb3',1.8,2.36,-.9,1.64], [.55,'gb3',3.8,2.7,-2.6,.47],
+  [.39,'gb3',2.38,1.78,-.3,.33,.68], [.26,'ab3',2.5,3.9,-1,1.38],
+  [2.46,'bb3',2,3.77,-1.8,.72,1.07])
+const lift = sing(
+  [.38,'gb3',.3,.1,-1.6,.66,.82], [1.4,'db4',2.06,1.3,-4.3,.76,1.08],
+  [.84,'eb4',2.06,.54,-1.6,1.14,1.04], [.48,'db4',2.02,3.9,1.25,.25],
+  [.3,'ab3',3.57,3.56,3,1.52], [1.83,'bb3',4,3.63,-1.9,.4])
+const breeze = sing(
+  [1.18,'eb3',3.31,4,-.54,1.16], [.55,'db3',3.46,3.26,1.8,.47],
+  [.55,'eb3',1.96,2,-1.4,.51,.76], [.44,'db4',2.3,1.4,-3.7,.45,.84],
+  [.43,'ab3',2.1,1.7,1.55,.44,.92], [.45,'bb3',2.6,2.35,-1.4,.65,1.03],
+  [1.22,'ab3',2.5,2.3,1.2,.64], [1.57,'gb3',2.35,3.6,1.43,.88,1.04], [.8,'bb3',3.61,3.2,-1.4,.65,.78])
+const verse = arrange([2,flight],[2,answer],[2,daylight],[2,lift],[2,breeze],[2,answer])
+const opening = arrange([2,flight],[2,answer],[1.36,daylight],[1.64,lift],
+  [2,breeze],[.81,silence],[2,answer],[.19,silence])
+const dawn = sing(
+  [.38,'eb3',3.62,3.51,-.5,1.45,.74], [.29,'eb3',1.98,2.55,0,.32,.6],
+  [.78,'gb3',.24,.11,-2.5,.44], [1.84,'ab3',1.29,1.08,-1.85,.56,1.14],
+  [.71], [.42,'eb3',3.68,3.25,-1,1.26,.81], [.27,'eb3',1.85,2.32,0,.44,.68],
+  [.71,'ab3',.08,.23,-2,.45], [1.98,'bb3',2.95,3.89,-1.74,.81,1.11])
+const sky = sing(
+  [.41,'gb3',3.52,3.8,-.52,1.43,.74], [.28,'gb3',2.01,2.59,0,.26,.71],
+  [.76,'ab3',.3,.2,-1.73,.46], [1.77,'db4',2.06,3.76,-3.04,.42,1.27],
+  [.81], [.82,'gb3',1.19,.76,-1.16,1.33,.81], [2.84,'ab3',3.82,3.39,-1.84,.49,1.05])
+const closeUp = sing([.56,'eb3',2.27,2,-1.1,.49,.8],[.59,'eb3',2.19,3.76,.17,.3,.81],
+  [.91,'eb3',3.98,3.74,-.08,1.42,1.04],[1.13,'eb3',3.5,3.15,.42,.55,.92])
+const resolve = sing([.36,'eb3',.68,.74,-2,.85],[1.94,'eb3',.56,1.9,-.6,.4,1.09])
+
+// Bowed chords swell behind the melody. The bass only walks down in verse two.
+const bow = (notes, bars, amount, cut=2440) => note(mini(notes)).s('fgstrings')
+  .slow(bars).attack(.46).release(1.28).lpf(cut).detune(1.08).room(.56).gain(amount)
+const highStrings = note("<ab4 gb4 f4 gb4>").s('fgstrings').attack(.53).release(1.13).room(.66)
+const mist = stack(
+  bow('[eb4,bb4]',2,.094), highStrings.gain(.109),
+  bow('[eb5,bb5]',4,.06,3600),
+  bow('gb4 ab4 gb4 f4',4,.074))
+const choir = stack(mist, bow('[eb3,bb3]',2,.09,1510),
+  bow('eb6',2,.031,4300), bow('eb5 f5 gb5 ab5',4,.08,2920))
+const descent = note("<eb2 db2 b1 bb1>").s('fgreese').attack(.085)
+  .lpf(820).gain(.278).room(.24).clip(.985)
+// The octave stabs have a second, brighter answer one beat later.
+const fan = (notes, amount, cutoff) => note(mini(notes)).s('fghorn')
+  .clip(.71).lpf(cutoff).room(.5).velocity(mini('1 .84 1 1')).gain(amount)
+const horns = stack(fan('[eb3,eb4] [eb3,eb4] ~ ~',.224,3580),
+  fan('bb4 eb5 ~ ~',.115,4240),fan('eb2 eb2 ~ ~',.197,1180))
+const reply = stack(fan('[eb3,eb4] [eb3,eb4] ~ ~',.21,3360),
+  fan('bb4 eb5 ~ ~',.116,4160))
+const swell = (n,v) => s('fgsigh').slow(n).gain(v).room(.38)
+const boom = v => note('eb1').s('fghit').gain(v).room(.42)
+
+// THE MOTOR · tightly clipped saws, a second pair an octave up and a
+// descending answer at the end of each eight-bar phrase.
+const turn = 'eb3*6 f3*10 gb3*6 ab3*6 bb3*4'
+const run = line => note(mini(line.split(' ').flatMap(item=>{
+  const [pitch,n] = item.split('*')
+  return Array(Number(n)).fill(pitch)
+}).join(' '))).slow(2)
+const ascent = run(turn)
+const exit = run('eb3*16 bb3*6 ab3*4 gb3*3 f3*3')
+const hook = arrange([6,ascent],[2,exit])
+const accents = '[1.08 .87 1 1.12 .89 .86 1.11 .98 1 .91 1 .94 1.09 .87 1.07 1.04]'
+const lengths = mini('[.79 .69 .87 .77 .91 .73 .82 .71 .83 .72 .88 .85 .79 .68 .85 .78]')
+const gates = (line, hz, power, wet, bite=.48) => stack(
+  line.s('fgpulse').clip(lengths).shape(bite).lpf(hz).velocity(mini(accents)).room(wet).gain(power),
+  line.s('fgedge').clip(.78).shape(bite).lpf(hz)
+    .detune(sine.range(1.07,1.48).slow(2)).pan(sine.range(.3,.7).slow(1.5))
+    .velocity(mini(accents)).room(.205).gain(power*.625))
+const shaker = s("[~ fghat ~ fghat]*4").gain(.1).decay(.035).velocity(mini('[.71 .53 .99 .44]*2'))
+const hats = stack(shaker, s("~ fghat ~ fghat ~ fghat ~ fghat").gain(.16).decay(.16))
+const backbeat = s("~ fgclap ~ fgclap").gain(.302).room(.32)
+const foot = note("f1*4").s('fgkick').gain(.735)
+const low = note("eb1*4").s('fgsub').clip(.997).gain(.31)
+const air = (n,amp) => s('fgrise').slow(n).gain(amp).room(.22)
+const roll = (n,v) => s('fgroll').fast(n).gain(v)
+  .velocity(mini('[1 .47 .78 .59]*' + n/4)).room(.21)
+const drums = stack(foot,low)
+const peak = stack(drums,hats,backbeat)
+const mute = s('fgcut').gain(1).clip(.47)
+
+// Let the low note fade before the roll accelerates. Leave two beats for the wash.
+const undercurrent = (n,v) => note('eb2').s('fgreese').slow(n)
+  .attack(1.23).lpf(835).gain(v).clip(.94).room(.39)
+const build = stack(
+  arrange([3.5,undercurrent(3.5,.116)],[4.5,silence]),
+  arrange([7.5,gates(hook,saw.range(1170,5680).slow(8),.2,.43,.365)],[.5,silence]),
+  arrange([4,silence],[1,roll(8,.116)],[2,roll(16,.151)],[.5,roll(32,.153)],[.5,silence]),
+  arrange([7.5,air(7.5,.245)],[.5,silence]),
+  arrange([7.5,silence],[.5,mute]))
+const surge = stack(
+  arrange([3,undercurrent(3,.134)],[5,silence]),
+  arrange([7.5,gates(hook,saw.range(1610,6760).slow(8),.214,.31,.41)],[.5,silence]),
+  arrange([2,roll(8,.112)],[4.5,roll(16,.158)],[1,roll(32,.157)],[.5,silence]),
+  arrange([7.5,air(7.5,.294)],[.5,silence]),
+  arrange([7.5,silence],[.5,mute]))
+const drop = stack(
+  gates(hook,sine.range(7340,11540).slow(6),.351,.185,1.09),
+  arrange([6.5,drums],[1,shaker],[.5,roll(16,.18)],
+          [7,peak],[.5,stack(foot,low,hats)],[.5,roll(16,.206)]),
+  arrange([6,silence],[2,air(2,.124)],[6,silence],[2,air(2,.174)]))
+// The last drop widens in two stages. The upper pair rings past the short gates.
+const halo = level => hook.s('fgedge').clip(.94).lpf(9870).detune(1.74).shape(.78)
+  .pan(sine.range(.22,.78).slow(2)).room(.33).gain(level)
+const finalDrop = stack(drop,
+  arrange([4,silence],[2.5,shaker],[1.5,roll(16,.123)],[8,silence]),
+  arrange([8,halo(.047)],[8,halo(.084)]))
+
+// SESSION MAP · the second build breathes for an extra eight bars.
+stack(
+  arrange([4,bow('[eb4,gb4,bb4,ab5]',4,.056,2410)], [105,silence]),
+  at(0,13,mist), at(1.5,12,opening), at(13,7,choir),
+  at(13.36,3.8,dawn.slow(1.9)), at(17.17,3.8,sky.slow(1.9)),
+  at(7.5,.5,swell(.5,.156)), at(8,1,horns), at(8,1,boom(.313)),
+  at(13.5,.5,swell(.5,.159)), at(14,1,boom(.228)), at(16,1,boom(.202)), at(20,1,boom(.198)),
+  at(14,1,horns), at(16,1,reply), at(20,1,reply),
+  at(21.33,1.67,closeUp), at(23,2,resolve.slow(1.7)), at(23.96,1.04,swell(1.04,.138)),
+  at(25,1,boom(.37)), at(25,8,build), at(33,16,drop),
+  at(49,1,horns), at(49,1,boom(.3)), at(50,1,swell(1,.125)),
+  at(51,12,verse), at(51,4,mist), at(55,12,choir), at(55,12,descent),
+  at(54.5,.5,swell(.5,.126)), at(55,1,horns), at(59,1,reply),
+  at(59,4,shaker), at(62,1,swell(1,.113)), at(63,1,horns), at(65,1,reply),
+  at(62.49,2,dawn), at(64.49,2,sky), at(67,1,boom(.324)),
+  at(67.75,2,closeUp), at(70.24,.76,resolve), at(70.5,.5,swell(.5,.136)),
+  at(71,1,boom(.406)), at(71,8,gates(hook,saw.range(970,4920).slow(8),.192,.43,.31)),
+  at(71,5,undercurrent(5,.124)), at(75,4,air(4,.158)),
+  at(78.5,.5,swell(.5,.112)), at(79,1,boom(.472)), at(79,8,surge),
+  at(87,16,finalDrop), at(103,1,horns), at(103,1,boom(.407))
+).ribbon(0,104)

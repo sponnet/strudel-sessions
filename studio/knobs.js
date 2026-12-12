@@ -23,8 +23,10 @@ const liveKnobs = (() => {
     knob.id = 'track' + knob.lane + '.' + knob.type
   })
   if (firstBus + knobs.length - 1 > lastBus) throw Error('Use at most ' + (lastBus - firstBus + 1) + ' track knobs.')
-  const lanesOf = name => trackKnobs.lanes.flatMap(([voices], lane) => voices.includes(name) ? [lane] : [])
-  const typesOf = name => [...new Set(lanesOf(name).flatMap(lane => trackKnobs.lanes[lane][1]))]
+  // A lane can list a third group of synths, which belong to it without knobs.
+  const lanesOf = name => trackKnobs.lanes.flatMap(([voices, , fixed = []], lane) =>
+    voices.includes(name) || fixed.includes(name) ? [lane] : [])
+  const typesOf = name => [...new Set(trackKnobs.lanes.flatMap(([voices, list]) => voices.includes(name) ? list : []))]
 
   // Wrap a synth without editing it. The inner synth() call receives scaled
   // controls, and local filter helpers narrow their bandwidth for resonance.

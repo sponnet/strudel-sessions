@@ -1,17 +1,22 @@
-// One audio element plays the rendered mixes. Loading a studio is a separate navigation.
+import { LiveSession } from './live.js'
+
 const get = id => document.getElementById(id)
-const audio = get('audio')
 const panel = document.querySelector('.player')
 const about = document.querySelector('dialog')
 const bar = get('position')
-const tracks = [...document.querySelectorAll('.covers article')].map(card => ({
-  card, button: card.querySelector('.listen'), link: card.querySelector('.studio'),
-  name: card.querySelector('h2').textContent, artist: card.querySelector('p').textContent,
-  duration: card.querySelector('time').textContent, src: './' + card.id + '/mix.mp3'
-}))
+const tracks = [...document.querySelectorAll('.covers article')].map(card => {
+  const duration = card.querySelector('time').textContent
+  const [minutes, seconds] = duration.split(':').map(Number)
+  return {
+    card, button: card.querySelector('.listen'), link: card.querySelector('.studio'),
+    name: card.querySelector('h2').textContent, artist: card.querySelector('p').textContent,
+    duration, seconds: minutes * 60 + seconds
+  }
+})
 let current = -1
 let continuous = false
-let opener
+let session, opener, frame
+let state = 'idle', cursor = 0, dragging = false, change = 0
 const clock = seconds => Math.floor(seconds/60) + ':' + String(Math.floor(seconds%60)).padStart(2, '0')
 
 document.querySelector('.about').onclick = () => about.showModal()
@@ -25,52 +30,112 @@ function icon(button, playing, name) {
   button.querySelector('use').setAttribute('href', playing ? '#pause' : '#play')
   button.setAttribute('aria-label', (playing ? 'Pause ' : 'Play ') + name)
 }
-function update() {
-  const running = current >= 0 && !audio.paused && !audio.ended
+function update(next) {
+  state = next
+  const active = state === 'playing' || state === 'starting'
   tracks.forEach(({ button, card, name }, index) => {
-    card.classList.toggle('is-playing', index === current && running)
-    icon(button, index === current && running, name)
+    card.classList.toggle('is-playing', index === current && active)
+    icon(button, index === current && active, name)
   })
-  icon(get('toggle'), running, tracks[current]?.name || 'track')
-  icon(get('all'), running && continuous, 'all')
-  get('all').querySelector('span').textContent = running && continuous ? 'Pause all' : 'Play all'
+  icon(get('toggle'), active, tracks[current]?.name || 'track')
+  icon(get('all'), active && continuous, 'all')
+  get('all').querySelector('span').textContent = active && continuous ? 'Pause all' : 'Play all'
+  panel.dataset.state = state
+  get('artist').textContent = state === 'starting' ? 'Starting synths…' : tracks[current]?.artist || ''
+  cancelAnimationFrame(frame)
+  if (state === 'playing') tick()
 }
-function progress() {
-  if (current < 0) return
-  const at = audio.currentTime || 0
-  const duration = Number.isFinite(audio.duration) ? audio.duration : 0
-  bar.max = duration || 1
+function progress(at) {
+  const track = tracks[current]
+  bar.max = track.seconds
   bar.value = at
   get('elapsed').textContent = clock(at)
-  bar.setAttribute('aria-valuetext', clock(at) + ' of ' + tracks[current].duration)
-  get('crop').setAttribute('width', duration ? 900 * at / duration : 0)
+  bar.setAttribute('aria-valuetext', clock(at) + ' of ' + track.duration)
+  get('crop').setAttribute('width', 900 * at / track.seconds)
 }
-function error() {
-  if (current >= 0) get('notice').textContent = 'Could not play this mix. Select the track title to open its studio.'
-  update()
-}
-function start(index) {
-  const track = tracks[index]
-  get('notice').textContent = ''
-  if (current !== index || audio.error) {
-    current = index
-    audio.src = track.src
-    get('current').href = track.link.href
-    get('track').textContent = track.name
-    get('artist').textContent = track.artist
-    get('duration').textContent = track.duration
-    get('thumbnail').src = track.card.querySelector('img').src
-    get('thumbnail').style.background = getComputedStyle(track.card).getPropertyValue('--base')
-    get('wave').setAttribute('d', track.card.dataset.wave)
-    panel.hidden = false
-    progress()
+function tick() {
+  if (!dragging) {
+    cursor = session.time()
+    progress(cursor)
   }
-  audio.play().catch(e => { if (e.name !== 'AbortError' && current === index) error() })
-  update()
+  frame = requestAnimationFrame(tick)
 }
-function select(index) {
-  if (current === index && !audio.paused) audio.pause()
-  else start(index)
+function release() {
+  change++
+  session?.close()
+  session = null
+}
+function failed(error) {
+  console.error('Live playback failed', error)
+  release()
+  update('idle')
+  get('notice').textContent = 'Could not start live audio. Press Play to retry or open the studio.'
+}
+function ended() {
+  if (state !== 'playing') return
+  if (continuous && current + 1 < tracks.length) start(current+1)
+  else {
+    continuous = false
+    release()
+    update('idle')
+    cursor = 0
+    progress(cursor)
+  }
+}
+async function start(index, at = 0) {
+  const id = ++change
+  const track = tracks[index]
+  current = index
+  cursor = at
+  dragging = false
+  get('notice').textContent = ''
+  get('current').href = track.link.href
+  get('track').textContent = track.name
+  get('duration').textContent = track.duration
+  get('thumbnail').src = track.card.querySelector('img').src
+  get('thumbnail').style.background = getComputedStyle(track.card).getPropertyValue('--base')
+  get('wave').setAttribute('d', track.card.dataset.wave)
+  panel.hidden = false
+  progress(at)
+  update('starting')
+  try {
+    if (!session) {
+      const live = new LiveSession(panel.dataset.engine,
+        () => { if (live === session) ended() },
+        error => { if (live === session) failed(error) })
+      session = live
+    }
+    const seconds = await session.play(track.card.id, at)
+    if (id !== change) return
+    track.seconds = seconds
+    update('playing')
+  } catch (error) {
+    if (id === change) failed(error)
+  }
+}
+async function select(index) {
+  if (current !== index) return start(index)
+  if (state === 'idle') return start(index, cursor)
+  if (state === 'starting') {
+    release()
+    return update('idle')
+  }
+  const id = ++change
+  try {
+    if (state === 'playing') {
+      update('paused')
+      await session.pause()
+      if (id === change) {
+        cursor = session.time()
+        progress(cursor)
+      }
+    } else {
+      await session.resume()
+      if (id === change) update('playing')
+    }
+  } catch (error) {
+    if (id === change) failed(error)
+  }
 }
 tracks.forEach(({ button }, index) => {
   button.onclick = () => {
@@ -84,35 +149,38 @@ get('all').onclick = () => {
   if (continuous && current >= 0) select(current)
   else {
     continuous = true
-    start(0)
+    if (current === 0 && state === 'playing') update('playing')
+    else start(0)
   }
 }
 get('toggle').onclick = () => select(current)
 get('skip').onclick = () => start((current + 1) % tracks.length)
 get('prev').onclick = () => start((current + tracks.length - 1) % tracks.length)
-get('stop').onclick = () => {
-  audio.pause()
+function closePlayer() {
+  release()
   current = -1
   continuous = false
-  audio.removeAttribute('src')
-  audio.load()
   panel.hidden = true
-  update()
+  update('idle')
+}
+get('stop').onclick = () => {
+  closePlayer()
   opener?.focus({ preventScroll: true })
 }
 bar.oninput = () => {
-  if (Number.isFinite(audio.duration)) audio.currentTime = bar.valueAsNumber
-  progress()
+  dragging = true
+  progress(bar.valueAsNumber)
 }
-audio.onended = () => {
-  if (continuous && current + 1 < tracks.length) start(current+1)
+bar.onchange = () => {
+  dragging = false
+  cursor = Math.min(bar.valueAsNumber, tracks[current].seconds - .1)
+  if (state === 'playing' || state === 'starting') start(current, cursor)
   else {
-    continuous = false
-    audio.currentTime = 0
-    update()
+    // The suspended graph is still at the old cursor.
+    release()
+    update('idle')
+    progress(cursor)
   }
 }
-audio.onplay = audio.onpause = update
-audio.ontimeupdate = audio.onloadedmetadata = progress
-audio.onerror = error
-window.addEventListener('pagehide', () => audio.pause())
+bar.onpointercancel = () => { dragging = false; progress(cursor) }
+window.addEventListener('pagehide', closePlayer)

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="art" viewBox="0 0 460 400" fill="none" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="fg-halo">
+      <stop stop-color="#ffb02d"/>
+      <stop offset=".54" stop-color="#ff5939" stop-opacity=".85"/>
+      <stop offset=".8" stop-color="#fc165a" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#ff1550" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fg-sun" x2="0" y2="1">
+      <stop stop-color="#fffadf"/>
+      <stop offset=".31" stop-color="#ffe56c"/>
+      <stop offset=".54" stop-color="#ff922d"/>
+      <stop offset=".74" stop-color="#ff315e"/>
+      <stop offset="1" stop-color="#eb237b"/>
+    </linearGradient>
+    <linearGradient id="fg-wing" x2=".28" y2="1">
+      <stop stop-color="#6f113e"/><stop offset=".63" stop-color="#34102b"/><stop offset="1" stop-color="#1b0c2b"/>
+    </linearGradient>
+    <linearGradient id="fg-water" gradientUnits="userSpaceOnUse" x1="20" x2="440">
+      <stop stop-color="#ff4584" stop-opacity="0"/><stop offset=".22" stop-color="#fd297d"/>
+      <stop offset=".4" stop-color="#ff713d"/><stop offset=".53" stop-color="#ffe869"/>
+      <stop offset=".67" stop-color="#ff485d"/><stop offset=".85" stop-color="#fa1978"/>
+      <stop offset="1" stop-color="#ff2788" stop-opacity="0"/>
+    </linearGradient>
+    <path id="fg-crest" d="M12 229C86 213 121 201 229 222S378 237 448 207" stroke="url(#fg-water)" stroke-width="2.6"/>
+    <path id="fg-flare" d="M0 -15Q1 -2 12 0Q1 1 0 15Q-1 1 -12 0Q-1 -2 0 -15Z" fill="#ffe998"/>
+  </defs>
+
+  <ellipse cx="230" cy="185" rx="211" ry="185" fill="url(#fg-halo)"/>
+  <g stroke="#ff9764" stroke-width="1.25" opacity=".8">
+    <path d="M74 210a157 157 0 1 1 312 0"/>
+    <path d="M64 210a167 167 0 1 1 332 0" opacity=".64"/>
+    <path d="M54 210a177 177 0 1 1 352 0" opacity=".32"/>
+  </g>
+  <path d="M84 218A147 147 0 1 1 376 218C339 239 274 227 229 218S123 201 84 218Z" fill="url(#fg-sun)"/>
+  <g fill="#fff3a7" opacity=".7">
+    <path d="M8 145L153 142L203 145L62 147ZM287 180L396 177L450 180L347 182ZM40 191L133 188L184 191L117 192Z"/>
+  </g>
+
+  <g stroke-linecap="round">
+    <use href="#fg-crest"/><use href="#fg-crest" y="7"/>
+    <use href="#fg-crest" y="15"/><use href="#fg-crest" y="24"/>
+    <use href="#fg-crest" y="34"/><use href="#fg-crest" y="45"/>
+    <use href="#fg-crest" y="57"/><use href="#fg-crest" y="70"/>
+    <use href="#fg-crest" y="84"/><use href="#fg-crest" y="99"/>
+    <use href="#fg-crest" y="115"/><use href="#fg-crest" y="132"/>
+  </g>
+  <g fill="url(#fg-wing)" stroke="#ffae72" stroke-linejoin="round" stroke-width="1.5">
+    <path d="M207 169C245 108 290 45 391 36C331 65 305 105 274 154L230 180Z"/>
+    <path d="M175 178C161 125 130 87 50 61C145 46 209 95 241 140C253 128 270 129 284 140L310 145L284 153C256 171 248 200 179 205C150 212 120 237 92 270C102 243 121 218 143 200C106 201 77 192 53 181C117 192 144 186 175 178Z"/>
+  </g>
+  <g fill="#ae1448">
+    <path d="M55 61C139 57 195 102 225 145C184 102 141 69 55 61Z"/>
+    <path d="M80 73C132 83 178 122 199 152C151 103 127 92 80 73Z"/>
+    <path d="M295 91C319 66 367 41 388 37C344 58 304 104 284 141L271 135Z"/>
+  </g>
+  <use href="#fg-flare" x="85" y="118"/><use href="#fg-flare" x="366" y="198"/>
+  <use href="#fg-flare" transform="translate(394 158) scale(.5)"/>
+</svg>

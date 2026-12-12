@@ -17,7 +17,7 @@ const liveStudio = (() => {
   const startEngine = globalThis.makeSonic
   globalThis.makeSonic = async options => {
     const started = await startEngine(options)
-    const { play, time, stop, replaceSynth } = started
+    const { play, time, stop, dispose, replaceSynth } = started
     started.play = async (score, start) => {
       const mapped = mapEvents(score, factors)
       const result = session.active ? await session.play({ ...mapped, source: score.events }, start, { play, time, engine: started }) : await play(mapped, start)
@@ -29,6 +29,11 @@ const liveStudio = (() => {
     started.stop = () => {
       session.halt?.()
       return stop()
+    }
+    // The studio drops a failed engine and starts a new one on the next Play.
+    started.dispose = () => {
+      session.halt?.()
+      return dispose()
     }
     started.replaceSynth = (name, bytes, params) =>
       replaceSynth(name, bytes, name === 'ar_mix' ? { ...params, ...factors } : params)

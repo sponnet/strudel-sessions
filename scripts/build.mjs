@@ -33,16 +33,27 @@ function buildSong(slug) {
   const compiler = [read(join('vendor', runtime.compiler)), part('knobs.js'), read('studio/knobs.js')].join('\n')
   const bank = read(join('vendor', runtime.bank))
   const studio = part('studio.js')
-  const score = escape(part('score.strudel'))
+  const source = part('score.strudel')
+  const score = escape(source)
   const art = part('art.svg')
   const preview = execFileSync(process.execPath, ['scripts/preview.mjs', src], { encoding: 'utf8' })
   const [, , notes] = JSON.parse(preview)
   const engine = join('vendor', runtime.engine)
   mkdirSync(dest, { recursive: true })
   cpSync(engine, join('dist', 'assets', runtime.engine))
-  for (const file of ['bridge.js', 'mix.mp3', 'art.svg']) {
+  for (const file of ['bridge.js', 'art.svg']) {
     cpSync(join(src, file), join(dest, file))
   }
+
+  // The homepage evaluates each Strudel scope in its own worker, using the
+  // same arrangement, mixer defaults and JavaScript instruments as this studio.
+  const scope = part('bridge.js').match(/^var (\w+)=/)[1]
+  cpSync(join('vendor', runtime.compiler), join('dist', 'assets', runtime.compiler))
+  const worker = [
+    "importScripts('../prepare.js', './bridge.js', '../assets/" + runtime.compiler + "')",
+    'prepare(' + scope + ', PatchTools, ' + JSON.stringify(source) + ', ' + JSON.stringify(synths) + ')'
+  ].join('\n')
+  writeFileSync(join(dest, 'session.js'), worker)
 
   // The synth compiler is also read as text by a worker. It must remain inline.
   const scripts = [

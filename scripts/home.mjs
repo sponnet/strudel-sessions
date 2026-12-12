@@ -1,8 +1,11 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { songs } from './songs.mjs'
 
-// The studios already contain the metadata and waveforms of their rendered mixes.
+// Reuse each studio's artwork and timeline in the player.
 export function buildHome() {
+  // The 303 adapter includes the speech buffer support used by that score
+  // and can play every arrangement on one unlocked AudioContext.
+  const { engine } = JSON.parse(readFileSync('songs/bleed-the-303/runtime.json', 'utf8'))
   let total = 0
   const tracks = Object.keys(songs).map((slug, index) => {
     const source = readFileSync('songs/' + slug + '/studio.html', 'utf8')
@@ -34,6 +37,7 @@ export function buildHome() {
   const duration = Math.floor(total / 60) + ':' + String(total % 60).padStart(2, '0')
   const template = readFileSync('site/index.html', 'utf8')
   writeFileSync('dist/index.html', template
+    .replace('@@ENGINE@@', () => './assets/' + engine)
     .replace('<!-- SESSIONS -->', () => tracks.join('\n      '))
     .replace('<!-- SUMMARY -->', tracks.length + ' tracks　·　' + duration))
 }
