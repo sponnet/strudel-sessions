@@ -19,17 +19,19 @@
   const sceneCount = () => Math.ceil(song.bars / clipBars)
   const clipAt = (lane, scene) => {
     const start = scene * clipBars
-    return song.has(lane, start, clipBars) ? { start, length: Math.min(clipBars, song.bars - start) } : null
+    // The last clip can run past the end of the song. The silence keeps it in step.
+    return song.has(lane, start, clipBars) ? { start, length: clipBars } : null
   }
   const sceneOf = clip => Math.floor(clip.start / clipBars)
 
   // ---- Transport ---------------------------------------------------------
   // The engine sends its queue two seconds ahead. Append each bar just before
-  // it starts instead, so a new clip can still make the next downbeat.
+  // it starts instead, so a new clip can still make the next block.
   let clock, stream, nextAt = 0, ahead = .16, lastEvent, lead = null, parked = 0
   // The clip that sounds in each track, and the time its first pass started.
   const shown = tracks.map(() => null), startedAt = tracks.map(() => 0)
-  let changes = []
+  // The bars that were sent, each with its place in the current block.
+  let changes = [], blocks = []
 
   session.play = async (score, start, host) => {
     // A new score has new event objects, even when its notes are the same.
@@ -68,14 +70,16 @@
     shown.fill(null)
     changes = []
     lead = null
+    blocks = []
     fill.style.transform = ''
+    showBlock(clipBars)
     refresh()
   }
   // The place in the song of the clip that started last.
   session.position = () => {
     if (!lead) return parked
     const bars = Math.max(0, clock() - lead.at) / song.bar
-    return parked = song.pickup + (lead.clip.start + bars % lead.clip.length) * song.bar
+    return parked = song.pickup + Math.min(song.bars, lead.clip.start + bars % lead.clip.length) * song.bar
   }
 
   function tick() {
@@ -89,15 +93,17 @@
           nextAt += missed
           // The clips did not move on, so their start times shift too.
           startedAt.forEach((at, lane) => { startedAt[lane] = at + missed })
-          for (const change of changes) change.at += missed
+          for (const change of [...changes, ...blocks]) change.at += missed
           if (lead) lead.at += missed
           continue
         }
-        const { events, changed } = player.nextBar(song, nextAt)
+        const { events, changed, step, steps } = player.nextBar(song, nextAt, clipBars)
         stream.push(...events)
         for (const lane of changed) changes.push({ at: nextAt, lane, clip: lanes[lane].current })
+        blocks.push({ at: nextAt, step, steps })
         nextAt += song.bar
       }
+      while (blocks[1]?.at <= now) blocks.shift()
       while (changes.length && changes[0].at <= now) {
         const { at, lane, clip } = changes.shift()
         shown[lane] = clip
@@ -115,7 +121,7 @@
     if (session.running) moveLines()
   }
 
-  // The clip waiting for the next bar: undefined for none, null for a stop.
+  // The clip waiting for the next block: undefined for none, null for a stop.
   const waiting = lane => lanes[lane].queued !== undefined ? lanes[lane].queued :
     changes.findLast(change => change.lane === lane)?.clip
 
@@ -179,6 +185,7 @@
     button.onclick = () => {
       const first = offset * clipBars
       clipBars = count
+      if (!session.running) showBlock(count)
       for (const other of lengths.querySelectorAll('button')) other.setAttribute('aria-pressed', String(other === button))
       offset = 0
       draw()
@@ -196,11 +203,13 @@
 
   const panel = make('div', 'ss')
   panel.style.setProperty('--ss-lanes', tracks.length)
-  // Progress through the current bar. Waiting clips start when it is full.
+  // Progress through the current block of bars. Waiting clips start when it is full.
   const beats = make('div', 'ss-beats'), fill = make('i')
   beats.setAttribute('aria-hidden', 'true')
-  beats.title = 'Progress through the current bar. Waiting clips start when it is full.'
+  beats.title = 'Waiting clips start when this strip is full'
   beats.append(fill)
+  const showBlock = steps => beats.style.setProperty('--ss-steps', steps)
+  showBlock(clipBars)
   const head = make('div', 'ss-row ss-head'), body = make('div', 'ss-body'), foot = make('div', 'ss-row ss-foot')
   head.append(make('span', '', 'Bar'))
   foot.append(make('span', '', 'Stop'))
@@ -318,13 +327,15 @@
   // of "Bars per clip" can be shorter or longer than its cell.
   const lines = tracks.map(() => make('i', 'ss-line'))
   function moveLines() {
-    const now = clock(), through = (now - nextAt) / song.bar
-    fill.style.transform = 'scaleX(' + (through - Math.floor(through)).toFixed(4) + ')'
+    if (!blocks.length) return
+    const now = clock(), [{ at, step, steps }] = blocks
+    showBlock(steps)
+    fill.style.transform = 'scaleX(' + ((step + clamp((now - at) / song.bar, 0, 1)) / steps).toFixed(4) + ')'
     lines.forEach((line, lane) => {
       const clip = shown[lane]
       if (!clip) return
       const first = sceneOf(clip) * clipBars
-      const span = Math.max(clip.length, Math.min(clipBars, song.bars - first))
+      const span = Math.max(clip.length, clipBars)
       const bars = Math.max(0, now - startedAt[lane]) / song.bar % clip.length
       line.style.transform = 'translateX(' + ((clip.start - first + bars) / span * 100).toFixed(2) + '%)'
     })

@@ -38,9 +38,9 @@ Repeat steps 2 and 3 for more controls, then press Escape. One hardware knob can
 
 ## Launch clips in Session mode
 
-Choose **Session** to play the song as looping clips. Each column is a track and each row is a bar. Click a clip to loop it until you start another clip in that track. Section names are beside the bar numbers. Click a name to scroll to the start of that section. Changes wait for the next bar. The thin strip above the track names fills during each bar, with a mark on every beat, and a waiting clip starts when it is full. A playing clip is solid, with a moving line that shows how far it is. A waiting clip flashes. Click a bar number to launch the whole row, or an empty slot to stop that track. **Bars per clip** makes longer loops. Choose **Session** again to continue the song from the last clip.
+Choose **Session** to play the song as looping clips. Each column is a track and each row is a bar. Click a clip to loop it until you start another clip in that track. Section names are beside the bar numbers. Click a name to scroll to the start of that section. The thin strip above the track names shows when changes happen: a waiting clip starts, or a track stops, when the strip is full. A playing clip is solid, with a moving line that shows how far it is. A waiting clip flashes. Click a bar number to launch the whole row, or an empty slot to stop that track. **Bars per clip** makes longer loops. The strip then covers the same number of bars, so clips of 4 bars start every 4 bars and stay together. If nothing is playing, a clip starts on the next bar. Choose **Session** again to continue the song from the last clip.
 
-Double-click a clip to launch it as a one-shot. It starts on the next bar, plays once and then its track is silent. The other tracks keep playing. A one-shot shows **1×** on the page. On an APC, tap the pad twice within 0.4 seconds.
+Double-click a clip to launch it as a one-shot. It starts when the strip is full, plays once and then its track is silent. The other tracks keep playing. A one-shot shows **1×** on the page. On an APC, tap the pad twice within 0.4 seconds.
 
 With an Akai APC mini mk2 or APC Key 25 mk2 connected, the pads follow the page:
 

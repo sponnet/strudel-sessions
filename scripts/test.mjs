@@ -119,6 +119,19 @@ async function checkStudio(slug) {
   const once = [5, 6, 7, 8].map(i => player.nextBar(session, i * bar))
   check(onsets(once[0]) && onsets(once[1]) && !onsets(once[2]) && !onsets(once[3]) && once[2].changed.includes(full), 'clip does not play once')
 
+
+  // With blocks of 4 bars, a clip starts at once after silence. Others wait for the next block.
+  const other = session.lanes.findIndex((_, i) => i !== full && session.has(i, 0, session.bars))
+  player.reset()
+  player.lanes[full].queued = { start, length: 4 }
+  const blocks = Array.from({ length: 9 }, (_, i) => {
+    if (i === 1) player.lanes[other].queued = { start, length: 4 }
+    if (i === 5) player.lanes[full].queued = null
+    return player.nextBar(session, i * bar, 4)
+  })
+  check(blocks.map(block => block.step).join('') === '012301230', 'wrong place in the block')
+  check(blocks.map(block => block.changed.length).join('') === '100010001', 'changes do not wait for the block')
+
   await testSession(slug, compiled, duration, notes)
   console.log(slug + ' · ' + Object.keys(voices).length + ' synths · ' + notes.length + ' events')
 }

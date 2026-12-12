@@ -15,10 +15,10 @@
 .ss .ss-name{position:sticky;top:1.5px;display:block;width:100%;max-height:100%;padding:6px 0;overflow:hidden;background:#ffffff14;font:10px/1 var(--mono);color:var(--soft);white-space:nowrap;writing-mode:vertical-rl;transform:rotate(180deg)}
 .ss .ss-name:hover{background:#ffffff2b;color:#fff}
 .ss .ss-head,.ss .ss-foot{padding-left:calc(var(--ss-side) + 4px)}
-/* The line at each quarter marks a beat. The knobs move down by the same height. */
+/* Thick lines mark bars and thin lines mark beats. The knobs move down by the same height. */
 .ss-beats{position:relative;height:8px;background:#ffffff1f}
 .ss-beats i{display:block;height:100%;background:var(--acid);transform:scaleX(0);transform-origin:0 0}
-.ss-beats::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#151414 2px,transparent 0) -1px 0/25% 100%}
+.ss-beats::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#151414 3px,transparent 0) -1.5px 0/calc(100%/var(--ss-steps)) 100%,linear-gradient(90deg,#151414 1px,transparent 0) -.5px 0/calc(25%/var(--ss-steps)) 100%}
 .ss-active .kn-head{height:calc(var(--tr-head) + 8px)}
 .ss-head{height:var(--tr-head);align-items:center;background:#ffffff0f;font:10px/1 var(--mono);color:var(--soft);scrollbar-gutter:stable}
 .ss-head span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;color:var(--tr-ink,inherit)}

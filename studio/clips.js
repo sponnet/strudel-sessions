@@ -54,16 +54,20 @@ function resumeNote({ event, length }, elapsed, controls) {
 function createClipPlayer(laneCount, controlsOf, firstGroup = 2000) {
   const lanes = Array.from({ length: laneCount }, () => ({ current: null, queued: undefined, position: 0, side: 0 }))
   const groupOf = (lane, side) => firstGroup + lane * 2 + side
-  let id = 10000
+  let id = 10000, count = 0
   return {
     lanes,
     groups: lanes.flatMap((_, lane) => [0, 1].map(side => [0, '/g_new', groupOf(lane, side), 0, 101])),
     // Return the events for the bar that starts at `at`, and the tracks that changed.
-    nextBar(song, at) {
+    // Queued clips wait for the next block of `block` bars, so long clips stay
+    // together. The first clip after silence starts a new block right away.
+    nextBar(song, at, block = 1) {
       const events = [], changed = []
+      if (lanes.every(lane => !lane.current)) count = 0
+      const step = count++ % block
       lanes.forEach((lane, i) => {
         let restart = false
-        if (lane.queued !== undefined) {
+        if (lane.queued !== undefined && !step) {
           lane.current = lane.queued
           lane.queued = undefined
           lane.position = 0
@@ -103,7 +107,9 @@ function createClipPlayer(laneCount, controlsOf, firstGroup = 2000) {
         }
       })
       // The sort is stable, so a cut stays ahead of new notes on the same beat.
-      return { events: events.sort((a, b) => a[0] - b[0]), changed }
+      // In silence the next clip has no block to wait for.
+      const silent = lanes.every(lane => !lane.current)
+      return { events: events.sort((a, b) => a[0] - b[0]), changed, step: silent ? 0 : step, steps: silent ? 1 : block }
     },
     reset() {
       for (const lane of lanes) Object.assign(lane, { current: null, position: 0, side: 0 })
