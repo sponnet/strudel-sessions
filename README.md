@@ -34,7 +34,7 @@ Each track has knobs for its synths, such as cutoff, resonance, decay and accent
 2. Click a track knob or a **Live mix** fader.
 3. Turn a knob on the controller. It now drives that control.
 
-Repeat steps 2 and 3 for more controls, then press Escape. To remove one assignment, select the control in MIDI learn and press Delete. The browser saves assignments per song. The controller must send absolute control change (CC) messages.
+Repeat steps 2 and 3 for more controls, then press Escape. One hardware knob can drive several controls: assign it to each of them. To remove one assignment, select the control in MIDI learn and press Delete. The browser saves assignments per song. The controller must send absolute control change (CC) messages.
 
 ## Launch clips in Session mode
 

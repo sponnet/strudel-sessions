@@ -157,12 +157,14 @@ const liveStudio = (() => {
   resetButton.onclick = () => knobs.forEach(k => targets.get(k.id).set(.5, true))
 
   // ---- Assignments, saved per song ---------------------------------------
-  // Each control has one CC. Each CC, on its channel, drives one control.
+  // Each control has one CC. A CC, on its channel, can drive several controls.
   const storageKey = 'strudel-sessions:midi:' + location.pathname.replace(/index\.html$/, '')
   const assigned = new Map()
   try {
-    for (const [cc, id] of Object.entries(JSON.parse(localStorage.getItem(storageKey)) || {})) {
-      if (/^\d+:\d+$/.test(cc) && targets.has(id)) assigned.set(cc, id)
+    for (const entry of Object.entries(JSON.parse(localStorage.getItem(storageKey)) || {})) {
+      // Older versions saved the CC first, with one control for each.
+      const [id, cc] = targets.has(entry[0]) ? entry : entry.reverse()
+      if (/^\d+:\d+$/.test(cc) && targets.has(id)) assigned.set(id, cc)
     }
   } catch { /* Storage can be blocked or damaged. Start without assignments. */ }
   function save() {
@@ -170,10 +172,10 @@ const liveStudio = (() => {
     showAssignments()
   }
   const ccLabel = cc => 'CC ' + cc.split(':')[1]
-  const ccOf = id => [...assigned].find(([, target]) => target === id)?.[0]
+  const targetsOf = cc => [...assigned].filter(([, other]) => other === cc).map(([id]) => targets.get(id))
   function showAssignments() {
     for (const target of targets.values()) {
-      const cc = ccOf(target.id)
+      const cc = assigned.get(target.id)
       if (cc) target.root.dataset.cc = ccLabel(cc)
       else delete target.root.dataset.cc
       if (target.id.startsWith('track')) {
@@ -182,12 +184,6 @@ const liveStudio = (() => {
       }
     }
     unmapButton.disabled = !assigned.size
-  }
-  function assign(cc, target) {
-    const previous = ccOf(target.id)
-    if (previous) assigned.delete(previous)
-    assigned.set(cc, target.id)
-    save()
   }
   unmapButton.onclick = () => {
     assigned.clear()
@@ -215,14 +211,18 @@ const liveStudio = (() => {
     const cc = (data[0] & 15) + ':' + data[1]
     if (learning && armed) {
       const target = armed
-      assign(cc, target)
+      assigned.set(target.id, cc)
+      save()
       arm(null)
-      showStatus(target.name + ' now follows ' + ccLabel(cc) + '. Click another control, or leave MIDI learn.')
+      const others = targetsOf(cc).filter(other => other !== target).map(other => other.name)
+      showStatus(target.name + ' now follows ' + ccLabel(cc) + (others.length ? ', together with ' + others.join(', ') : '') + '. Click another control, or leave MIDI learn.')
     }
-    const target = targets.get(assigned.get(cc))
     // The APC Key 25 mk2 has endless knobs that send steps in two's complement.
-    if (/apc\s*key\s*25.*mk\s*(2|ii)/i.test(input.name)) target?.nudge(data[2] < 64 ? data[2] : data[2] - 128)
-    else target?.midi(data[2])
+    const endless = /apc\s*key\s*25.*mk\s*(2|ii)/i.test(input.name)
+    for (const target of targetsOf(cc)) {
+      if (endless) target.nudge(data[2] < 64 ? data[2] : data[2] - 128)
+      else target.midi(data[2])
+    }
   }
   function listen() {
     for (const input of inputs()) input.onmidimessage = event => receive(input, event)
@@ -296,8 +296,8 @@ const liveStudio = (() => {
     if (e.key === 'Escape') setLearning(false)
     else if (armed && (e.key === 'Delete' || e.key === 'Backspace')) {
       e.preventDefault()
-      const target = armed, cc = ccOf(target.id)
-      if (cc) assigned.delete(cc)
+      const target = armed
+      assigned.delete(target.id)
       save()
       arm(null)
       showStatus(target.name + ' has no MIDI assignment.')
