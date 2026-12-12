@@ -27,7 +27,8 @@
   // The engine sends its queue two seconds ahead. Append each bar just before
   // it starts instead, so a new clip can still make the next downbeat.
   let clock, stream, nextAt = 0, ahead = .16, lastEvent, lead = null, parked = 0
-  const shown = tracks.map(() => null)
+  // The clip that sounds in each track, and the time its first pass started.
+  const shown = tracks.map(() => null), startedAt = tracks.map(() => 0)
   let changes = []
 
   session.play = async (score, start, host) => {
@@ -67,6 +68,7 @@
     shown.fill(null)
     changes = []
     lead = null
+    fill.style.transform = ''
     refresh()
   }
   // The place in the song of the clip that started last.
@@ -82,7 +84,15 @@
       const now = clock()
       while (now > nextAt - ahead) {
         // After a long freeze, continue on the current bar.
-        if (now > nextAt + song.bar) { nextAt += Math.floor((now - nextAt) / song.bar) * song.bar; continue }
+        if (now > nextAt + song.bar) {
+          const missed = Math.floor((now - nextAt) / song.bar) * song.bar
+          nextAt += missed
+          // The clips did not move on, so their start times shift too.
+          startedAt.forEach((at, lane) => { startedAt[lane] = at + missed })
+          for (const change of changes) change.at += missed
+          if (lead) lead.at += missed
+          continue
+        }
         const { events, changed } = player.nextBar(song, nextAt)
         stream.push(...events)
         for (const lane of changed) changes.push({ at: nextAt, lane, clip: lanes[lane].current })
@@ -91,6 +101,7 @@
       while (changes.length && changes[0].at <= now) {
         const { at, lane, clip } = changes.shift()
         shown[lane] = clip
+        startedAt[lane] = at
         if (clip) lead = { clip, at }
         dirty = true
       }
@@ -101,6 +112,7 @@
     const lit = Math.floor(beat * 8 + .001) % 2 === 0
     if (lit !== flash) { flash = lit; dirty = true }
     if (dirty) refresh()
+    if (session.running) moveLines()
   }
 
   // The clip waiting for the next bar: undefined for none, null for a stop.
@@ -184,6 +196,11 @@
 
   const panel = make('div', 'ss')
   panel.style.setProperty('--ss-lanes', tracks.length)
+  // Progress through the current bar. Waiting clips start when it is full.
+  const beats = make('div', 'ss-beats'), fill = make('i')
+  beats.setAttribute('aria-hidden', 'true')
+  beats.title = 'Progress through the current bar. Waiting clips start when it is full.'
+  beats.append(fill)
   const head = make('div', 'ss-row ss-head'), body = make('div', 'ss-body'), foot = make('div', 'ss-row ss-foot')
   head.append(make('span', '', 'Bar'))
   foot.append(make('span', '', 'Stop'))
@@ -198,7 +215,7 @@
     foot.append(button)
     return button
   })
-  panel.append(head, body, foot)
+  panel.append(beats, head, body, foot)
   rack.before(panel)
 
   // The section buttons of the song hold the first bar and the name.
@@ -297,6 +314,22 @@
     ensurePlaying()
   })
 
+  // A line in each playing clip shows how far it is. A clip from before a change
+  // of "Bars per clip" can be shorter or longer than its cell.
+  const lines = tracks.map(() => make('i', 'ss-line'))
+  function moveLines() {
+    const now = clock(), through = (now - nextAt) / song.bar
+    fill.style.transform = 'scaleX(' + (through - Math.floor(through)).toFixed(4) + ')'
+    lines.forEach((line, lane) => {
+      const clip = shown[lane]
+      if (!clip) return
+      const first = sceneOf(clip) * clipBars
+      const span = Math.max(clip.length, Math.min(clipBars, song.bars - first))
+      const bars = Math.max(0, now - startedAt[lane]) / song.bar % clip.length
+      line.style.transform = 'translateX(' + ((clip.start - first + bars) / span * 100).toFixed(2) + '%)'
+    })
+  }
+
   // The controller and the page show the same rows. Either one can scroll.
   const rowHeight = () => body.querySelector('.ss-row')?.getBoundingClientRect().height || 1
   const gridRows = () => Math.min(8, ...devices.map(device => device.model.rows))
@@ -343,6 +376,9 @@
         if (clip.once) cell.dataset.once = ''
         marked.push(cell)
       }
+      const playing = shown[lane] && cells[sceneOf(shown[lane])]?.[lane]
+      if (!playing) lines[lane].remove()
+      else if (lines[lane].parentNode !== playing) playing.append(lines[lane])
       stops[lane].dataset.state = stopState(lane)
     })
     for (const device of devices) light(device)
