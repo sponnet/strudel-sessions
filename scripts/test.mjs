@@ -28,25 +28,42 @@ function checkStudio(slug) {
   check(online.includes('src="../assets/' + files.engine + '"'), 'missing audio engine')
   check(read('dist/assets/' + files.engine) === engine, 'engine differs from source')
 
-  const score = song('score.strudel').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+  const scoreText = song('score.strudel').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
   const synths = song('synths.js')
-  const compiler = read('vendor/' + files.compiler)
+  const clips = read('studio/clips.js')
+  const compiler = [read('vendor/' + files.compiler), song('knobs.js'), read('studio/knobs.js')].join('\n')
   const preview = online.match(/<script[^>]+id="trackPreview">([\s\S]*?)<\/script>/)?.[1]
   check(preview, 'missing track preview')
   check(!/@@[A-Z]+@@/.test(online), 'unresolved template field')
-  check(online.includes('>' + score + '</textarea>'), 'score differs from source')
+  check(online.includes('>' + scoreText + '</textarea>'), 'score differs from source')
   check(online.includes('id="voice-bank">' + synths + '</script>'), 'synth bank differs from source')
   check(online.includes('id="patch-compiler">' + compiler + '</script>'), 'compiler must be inline')
   check(online.includes(song('studio.js')), 'missing studio controls')
+  check(['midi', 'clips', 'session'].every(name => online.includes(read('studio/' + name + '.js'))), 'missing MIDI or session controls')
   check(online.includes(read('vendor/' + files.bank)), 'missing synth bank loader')
 
   // Compile every synth, including any optional voices for older scores.
-  const tools = Function(compiler + '\nreturn PatchTools')()
+  const { PatchTools: tools, trackKnobs: { lanes }, liveKnobs: { knobs, mapEvents, laneOf, controlsOf }, indexClips, createClipPlayer } =
+    Function(compiler + '\n' + clips + '\nreturn { PatchTools, trackKnobs, liveKnobs, indexClips, createClipPlayer }')()
   const voices = tools.splitBank(synths)
+  const keys = {}
   for (const [name, code] of Object.entries(voices)) {
-    check(tools.compile(name, code).bytes.length > 0, 'empty synth ' + name)
+    const patch = tools.compile(name, code)
+    check(patch.bytes.length > 0, 'empty synth ' + name)
+    keys[name] = patch.keys
   }
-  const [duration, bar, notes] = JSON.parse(preview)
+
+  // Every track needs working knobs, and every knob needs a synth that uses it.
+  check(lanes.length === song('studio.js').match(/const tracks=\[([\s\S]*?)\]\.map/)[1].match(/#[0-9a-f]{6}/g).length, 'knobs and tracks differ')
+  for (const [name] of Object.entries(voices)) {
+    check(name === 'ar_mix' || lanes.some(([names]) => names.includes(name)), name + ' has no track knobs')
+  }
+  for (const { lane, type, control } of knobs) {
+    for (const name of lanes[lane][0]) check(voices[name], 'unknown synth ' + name + ' in the knobs')
+    check(lanes[lane][0].some(name => keys[name].includes('k_' + type)), 'unused knob ' + type + ' on track ' + lane)
+    check(keys.ar_mix.includes(control), 'the mixer does not write ' + control)
+  }
+  const [duration, bar, notes, pickup = 0] = JSON.parse(preview)
   check(duration > 0 && bar > 0 && notes.length > 0, 'empty preview')
   let previous = 0
   for (const [start, voice, span, frequency, level] of notes) {
@@ -55,6 +72,47 @@ function checkStudio(slug) {
     check(previous <= start && start < duration && span > 0, 'invalid timing at ' + start)
     previous = start
   }
+  const score = { setupCount: 0, bar, lengths: notes.map(note => note[2]),
+    events: notes.map(([start, voice, , freq]) => [start, '/s_new', voice, 1, 0, 101, 'freq', freq]) }
+  for (const event of mapEvents(score, {}).events) {
+    const links = event.slice(8)
+    check(links.includes('k_level'), 'no level knob for ' + event[2])
+    for (let i = 0; i < links.length; i += 2) {
+      const knob = knobs.find(k => 'c' + k.bus === links[i + 1])
+      check('k_' + knob?.type === links[i] && lanes[knob.lane][0].includes(event[2]), 'wrong knob for ' + event[2])
+    }
+  }
+
+  // Launch every row once. The clips must contain every note after the pickup.
+  const session = indexClips({ ...score, pickup }, laneOf, lanes.length, controlsOf)
+  const player = createClipPlayer(lanes.length, controlsOf)
+  const isNote = event => event[1] === '/s_new'
+  let played = 0
+  for (let start = 0; start < session.bars; start++) {
+    player.lanes.forEach((lane, i) => { lane.queued = session.has(i, start, 1) ? { start, length: 1 } : null })
+    const at = 10 + start * bar, { events } = player.nextBar(session, at)
+    check(events.every((event, i) => !i || events[i - 1][0] <= event[0]), 'clip events are out of order')
+    check(events.every(event => event[0] >= at - .01 && event[0] < at + bar + .001), 'clip event outside its bar')
+    played += events.filter(isNote).length
+    const resumed = player.lanes.flatMap((_, i) => session.carried(i, start))
+    played -= resumed.length
+  }
+  check(played === notes.filter(note => note[0] >= pickup - .01).length, 'clips lose notes')
+
+  // A clip loops, keeps playing while another track changes, and stops on the bar.
+  const full = session.lanes.findIndex(lane => lane.bars.filter(Boolean).length > 8)
+  const start = session.lanes[full].bars.findIndex((notes, i) => notes && session.lanes[full].bars[i + 1])
+  const onsets = result => result.events.filter(isNote).map(event => event[0].toFixed(3)).join()
+  player.reset()
+  player.lanes[full].queued = { start, length: 2 }
+  const passes = [0, 1, 2, 3].map(i => player.nextBar(session, i * bar))
+  const shifted = i => passes[i].events.filter(isNote).map(event => (event[0] - i * bar).toFixed(3)).join()
+  check(onsets(passes[0]) && shifted(0) === shifted(2) && shifted(1) === shifted(3), 'clip does not loop')
+  player.lanes[full].queued = null
+  check(!onsets(player.nextBar(session, 4 * bar)), 'clip does not stop')
+  player.lanes[full].queued = { start, length: 2, once: true }
+  const once = [5, 6, 7, 8].map(i => player.nextBar(session, i * bar))
+  check(onsets(once[0]) && onsets(once[1]) && !onsets(once[2]) && !onsets(once[3]) && once[2].changed.includes(full), 'clip does not play once')
 
   console.log(slug + ' · ' + Object.keys(voices).length + ' synths · ' + notes.length + ' events')
 }
