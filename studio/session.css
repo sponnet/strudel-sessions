@@ -1,6 +1,6 @@
 
 .ss,.ss-options{display:none}
-.ss-active .ss{display:block;grid-column:1/3;min-width:0}
+.ss-active .ss{--ss-side:22px;display:block;grid-column:1/3;min-width:0}
 .ss-active .ss-options{display:flex}
 .ss-active #tr-rail,.ss-active .tr-pane,.ss-active .tr-zoom,.ss-active .tr-pos{display:none}
 .ss-active .tr-head{justify-content:space-between}
@@ -9,12 +9,18 @@
 .kn-bar .ss-lengths span{flex:none;margin-right:4px}
 .kn-bar .ss-lengths button{min-width:32px;padding-inline:8px}
 .ss-row{display:grid;grid-template-columns:38px repeat(var(--ss-lanes),minmax(0,1fr));gap:3px;padding:0 4px}
+.ss-section{display:grid;grid-template-columns:var(--ss-side) minmax(0,1fr)}
+.ss-section+.ss-section{box-shadow:0 -1px #ffffff2b}
+.ss-side{padding:1.5px 0 1.5px 4px}
+.ss .ss-name{position:sticky;top:1.5px;display:block;width:100%;max-height:100%;padding:6px 0;overflow:hidden;background:#ffffff14;font:10px/1 var(--mono);color:var(--soft);white-space:nowrap;writing-mode:vertical-rl;transform:rotate(180deg)}
+.ss .ss-name:hover{background:#ffffff2b;color:#fff}
+.ss .ss-head,.ss .ss-foot{padding-left:calc(var(--ss-side) + 4px)}
 .ss-head{height:var(--tr-head);align-items:center;background:#ffffff0f;font:10px/1 var(--mono);color:var(--soft);scrollbar-gutter:stable}
 .ss-head span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;color:var(--tr-ink,inherit)}
 .ss-body{--ss-row:47.5px;height:calc(var(--ss-row)*8);overflow-y:auto;scroll-snap-type:y proximity;scrollbar-width:none;overscroll-behavior:contain}
 .ss-body .ss-row{height:var(--ss-row);padding-block:1.5px;scroll-snap-align:start}
 .ss-foot{height:36px;align-items:center;border-top:1px solid #ffffff1a;font:10px/1 var(--mono);color:var(--soft)}
-.ss button{min-width:0;margin:0;padding:0;border:0;border-radius:4px;background:none;color:inherit;cursor:pointer}
+.ss button{min-width:0;margin:0;padding:0;border:0;border-radius:4px;background:none;color:inherit;cursor:pointer;touch-action:manipulation}
 .ss button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
 .ss .ss-scene{font:11px/1 var(--mono);color:var(--soft)}
 .ss .ss-scene:hover{background:#ffffff1f;color:#fff}
@@ -22,6 +28,8 @@
 .ss .ss-clip{background:color-mix(in srgb,var(--tr-ink) 20%,transparent);color:var(--tr-ink)}
 .ss .ss-clip:hover{background:color-mix(in srgb,var(--tr-ink) 34%,transparent)}
 .ss .ss-clip[data-state=playing],.ss-flash .ss-clip[data-state=queued]{background:var(--tr-ink);color:#100d0d}
+.ss .ss-clip{position:relative}
+.ss .ss-clip[data-once]::after{content:"1×";position:absolute;top:4px;right:5px;font:9px/1 var(--mono);pointer-events:none}
 .ss svg{display:block;width:100%;height:100%;pointer-events:none}
 .ss path{fill:none;stroke:currentColor;stroke-width:2.5;vector-effect:non-scaling-stroke}
 .ss .ss-stop{height:24px}

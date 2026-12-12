@@ -72,6 +72,11 @@ function createClipPlayer(laneCount, controlsOf, firstGroup = 2000) {
         } else if (lane.current && ++lane.position >= lane.current.length) {
           lane.position = 0
           restart = true
+          // A clip that plays once leaves its track silent.
+          if (lane.current.once) {
+            lane.current = null
+            changed.push(i)
+          }
         }
         if (restart) {
           const old = groupOf(i, lane.side)

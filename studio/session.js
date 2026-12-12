@@ -115,9 +115,22 @@
     else lanes[lane].queued = undefined
     dirty = true
   }
+  // A second press soon after the first makes the clip play once. The first
+  // press has launched it already, so this only marks the same clip.
+  const doublePress = 400
+  let press = {}
   function launch(lane, scene) {
     if (lane >= tracks.length || scene >= sceneCount()) return
+    const now = performance.now(), { clip: last } = press
+    if (last && press.lane === lane && press.scene === scene && now - press.at < doublePress &&
+      (lanes[lane].queued === last || lanes[lane].queued === undefined && lanes[lane].current === last)) {
+      last.once = true
+      press = {}
+      dirty = true
+      return
+    }
     const clip = clipAt(lane, scene)
+    press = { lane, scene, clip, at: now }
     if (!clip) return stopLane(lane)
     lanes[lane].queued = clip
     dirty = true
@@ -188,6 +201,10 @@
   panel.append(head, body, foot)
   rack.before(panel)
 
+  // The section buttons of the song hold the first bar and the name.
+  const sections = [...document.querySelectorAll('nav button[data-bar]')]
+    .map(button => ({ bar: Number(button.dataset.bar), name: button.lastChild.textContent.trim() }))
+
   // Draw the notes in a clip: time runs across, pitch runs up.
   function sketch(lane, clip, range) {
     let path = ''
@@ -224,8 +241,28 @@
     cells = []
     marked = []
     const rows = document.createDocumentFragment()
+    let section, group
     for (let scene = 0; scene < sceneCount(); scene++) {
       const row = make('div', 'ss-row'), first = scene * clipBars + 1
+      // A row belongs to the section that its first bar is in.
+      const current = sections.findLast(({ bar }) => bar < first)
+      if (!group || current !== section) {
+        section = current
+        const holder = make('div', 'ss-section'), side = make('div', 'ss-side')
+        group = make('div')
+        if (section) {
+          const name = make('button', 'ss-name', section.name)
+          name.type = 'button'
+          name.title = 'Scroll to ' + section.name
+          name.onclick = event => {
+            event.stopPropagation()
+            show(scene)
+          }
+          side.append(name)
+        }
+        holder.append(side, group)
+        rows.append(holder)
+      }
       const last = Math.min(song.bars, first + clipBars - 1)
       const label = first === last ? 'bar ' + first : 'bars ' + first + ' to ' + last
       const start = make('button', 'ss-scene', String(first))
@@ -246,7 +283,7 @@
         row.append(cell)
         return cell
       }))
-      rows.append(row)
+      group.append(row)
     }
     body.replaceChildren(rows)
     dirty = true
@@ -261,7 +298,7 @@
   })
 
   // The controller and the page show the same rows. Either one can scroll.
-  const rowHeight = () => body.firstElementChild?.getBoundingClientRect().height || 1
+  const rowHeight = () => body.querySelector('.ss-row')?.getBoundingClientRect().height || 1
   const gridRows = () => Math.min(8, ...devices.map(device => device.model.rows))
   const expectedScroll = () => Math.min(offset * rowHeight(), body.scrollHeight - body.clientHeight)
   function show(scene) {
@@ -293,13 +330,17 @@
   function refresh() {
     dirty = false
     panel.classList.toggle('ss-flash', flash)
-    for (const cell of marked) delete cell.dataset.state
+    for (const cell of marked) {
+      delete cell.dataset.state
+      delete cell.dataset.once
+    }
     marked = []
     tracks.forEach((_, lane) => {
       for (const clip of [shown[lane], waiting(lane)]) {
         const cell = clip && cells[sceneOf(clip)]?.[lane]
         if (!cell) continue
         cell.dataset.state = stateOf(lane, sceneOf(clip))
+        if (clip.once) cell.dataset.once = ''
         marked.push(cell)
       }
       stops[lane].dataset.state = stopState(lane)
@@ -381,7 +422,7 @@
   function describeHardware() {
     hardware.textContent = devices.length ?
       devices.map(device => device.output.name).join(', ') + ' · Shift with ▲ ▼ changes the page, ◀ ▶ moves one row.' :
-      'Click a clip to loop it. Connect an Akai APC to use its pads.'
+      'Click a clip to loop it, double-click to play it once. Connect an Akai APC to use its pads.'
   }
   session.message = (input, data) => {
     const model = session.active && modelOf(input.name)

@@ -35,13 +35,13 @@ Repeat steps 2 and 3 for more controls, then press Escape. To remove one assignm
 
 ## Launch clips in Session mode
 
-Choose **Session** to play the song as looping clips. Each column is a track and each row is a bar. Click a clip to loop it until you start another clip in that track. Changes wait for the next bar. A playing clip is solid, and a waiting clip flashes. Click a bar number to launch the whole row, or an empty slot to stop that track. **Bars per clip** makes longer loops. Choose **Session** again to continue the song from the last clip.
+Choose **Session** to play the song as looping clips. Each column is a track and each row is a bar. Click a clip to loop it until you start another clip in that track. Double-click a clip to play it once, after which its track is silent. Section names are beside the bar numbers. Click a name to scroll to the start of that section. Changes wait for the next bar. A playing clip is solid, and a waiting clip flashes. Click a bar number to launch the whole row, or an empty slot to stop that track. **Bars per clip** makes longer loops. Choose **Session** again to continue the song from the last clip.
 
 With an Akai APC mini mk2 or APC Key 25 mk2 connected, the pads follow the page:
 
 | Control | Action |
 | --- | --- |
-| Pad | Launch a clip. Dim is available, solid is playing, flashing is next |
+| Pad | Launch a clip. Tap twice to play it once. Dim is available, solid is playing, flashing is next |
 | Scene button, right of the pads | Launch the whole row |
 | Track button, below the pads | Stop that track |
 | Shift + ▲ ▼ | Move one page |

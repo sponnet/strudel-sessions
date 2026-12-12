@@ -110,6 +110,9 @@ function checkStudio(slug) {
   check(onsets(passes[0]) && shifted(0) === shifted(2) && shifted(1) === shifted(3), 'clip does not loop')
   player.lanes[full].queued = null
   check(!onsets(player.nextBar(session, 4 * bar)), 'clip does not stop')
+  player.lanes[full].queued = { start, length: 2, once: true }
+  const once = [5, 6, 7, 8].map(i => player.nextBar(session, i * bar))
+  check(onsets(once[0]) && onsets(once[1]) && !onsets(once[2]) && !onsets(once[3]) && once[2].changed.includes(full), 'clip does not play once')
 
   console.log(slug + ' · ' + Object.keys(voices).length + ' synths · ' + notes.length + ' events')
 }
