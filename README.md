@@ -39,6 +39,22 @@ Each track has knobs for its synths, such as cutoff, resonance, decay and accent
 
 Repeat steps 2 and 3 for more controls, then press Escape. One hardware knob can drive several controls: assign it to each of them. To remove one assignment, select the control in MIDI learn and press Delete. The browser saves assignments per song. The controller must send absolute control change (CC) messages.
 
+## Combine synths in the Synth explorer
+
+Open `/explorer/` to build your own session with the synths of all songs. Click a synth to hear it, then drag it to one of the eight tracks. It brings up to four clips from its song along. A synth keeps the echoes and reverb of its song, and a kick also ducks the synths of other songs. Drop another synth on a track to play the same notes with a new sound.
+
+In the **Edit** view, click a track or a clip to edit its notes:
+
+- Click to add a note and drag to make it longer. Drag a note to move it, or its right edge to change the length. Some drums have a fixed length.
+- Double-click a note to remove it, or select it and press Delete. The arrow keys move the selected note.
+- Draw in the lane below the notes to change their level. Choose another **Lane** for settings such as cutoff, accent or bend.
+- **Bars** sets the length of the clip. A longer clip repeats its notes.
+- Click an empty slot to start a new clip. The ▶ button plays a clip while you edit it.
+
+Choose **Session** to launch the clips. Click a clip to loop it, double-click to play it once, or click a row number to launch the row. **Clips start every** sets how many bars a waiting clip waits for. **Connect MIDI** adds the pads of an Akai APC, with the same buttons as in the studios below.
+
+The browser saves your session. **Undo** also works with Ctrl+Z or ⌘Z.
+
 ## Launch clips in Session mode
 
 Choose **Session** to play the song as looping clips. Each column is a track and each row is a bar. Click a clip to loop it until you start another clip in that track. Section names are beside the bar numbers. Click a name to scroll to the start of that section. The thin strip above the track names shows when changes happen: a waiting clip starts, or a track stops, when the strip is full. A playing clip is solid, with a moving line that shows how far it is. A waiting clip flashes. Click a bar number to launch the whole row, or an empty slot to stop that track. **Bars per clip** makes longer loops. The strip then covers the same number of bars, so clips of 4 bars start every 4 bars and stay together. If nothing is playing, a clip starts on the next bar. Choose **Session** again to continue the song from the last clip.
@@ -71,6 +87,7 @@ With the Vercel CLI, run `vercel --target=preview` here for a preview and `verce
 - On the homepage, Play starts one Web Audio context. A worker evaluates the selected Strudel score and compiles the instruments. The player replaces the instruments and mixer when switching songs. Only the active session needs an audio engine.
 - The seek bar uses the overview graphic in `studio.html`. The playhead follows the live synthesis clock. Bleed the 303 uses three short synthesized speech samples as instrument inputs.
 - `vendor/` holds the browser runtime and compiler bundles. The homepage and studios load [SuperSonic](https://github.com/samaaron/supersonic) locally and use Web Audio. Start playback with a click. If the browser blocks AudioWorklet, SuperSonic generates short audio buffers live with the same WebAssembly processor.
+- `explorer/` holds the Synth explorer. `scripts/explore.mjs` compiles the synths of a song for it and cuts clips from the score. Every song gets its own buses there, so their mixers can run side by side.
 - `songs/<slug>/knobs.js` lists the synths and knobs for each track. `studio/` holds the code that all studios share for knobs, MIDI and Session mode. Each knob scales the values in the score through a control bus, so changes also reach notes that are already queued or playing.
 
 Feeling Good is maintained directly in `songs/feeling-good/` and skipped by the importer. To replace a song from a studio export, put the matching `.html` and `.strudel` files in one directory. The importer keeps the web player controls and styles. Save other edits before importing.

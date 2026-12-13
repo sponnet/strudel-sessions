@@ -69,6 +69,10 @@ article p {color:var(--muted);margin-top:5px;font-size:clamp(14px,calc(5.6 * var
 .studio:hover .title svg {transform:translate(1px,-2px)}
 .studio:hover img {transform:scale(1.055)}
 .studio:hover .art::after,.is-playing .art::after {border-color:var(--accent)}
+.explore {display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:clamp(30px,3vw,46px);padding:20px 24px;border:1px solid var(--line);border-radius:14px;color:var(--muted);transition:border-color .2s}
+.explore strong {display:block;color:var(--paper);font-size:21px;font-weight:650;letter-spacing:-.04em}
+.explore svg {flex:none;color:#a7aaa5}
+.explore:hover,.explore:hover svg {border-color:var(--green);color:var(--green)}
 .credits {margin-top:clamp(40px,4.7vw,76px);border-top:1px solid var(--line);padding:22px 0;color:#969992;font-size:14px}
 .credits span:first-child {font:13px var(--mono)}
 .credits a {color:#d1d2cd;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#696b64}

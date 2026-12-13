@@ -1,3 +1,4 @@
+import { buildExplorer } from './explorer.mjs'
 import { buildHome } from './home.mjs'
 import { execFileSync } from 'node:child_process'
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -64,7 +65,7 @@ function buildSong(slug) {
     '<script>' + bank + '</script>',
     '<script type="application/json" id="trackPreview">' + preview + '</script>',
     '<script>' + studio + '</script>',
-    '<script>' + ['midi', 'clips', 'session'].map(name => read('studio/' + name + '.js')).join('\n') + '</script>'
+    '<script>' + ['midi', 'clips', 'apc', 'session'].map(name => read('studio/' + name + '.js')).join('\n') + '</script>'
   ].join('\n')
   const values = { ART: art, BACK: back, SCORE: score, STYLE: theme, SCRIPTS: scripts }
   const html = template.replace(/@@([A-Z]+)@@/g, (_, key) => {
@@ -80,4 +81,5 @@ rmSync('dist', { recursive: true, force: true })
 cpSync('site', 'dist', { recursive: true })
 mkdirSync('dist/assets', { recursive: true })
 for (const slug of Object.keys(songs)) buildSong(slug)
+buildExplorer(back)
 buildHome()

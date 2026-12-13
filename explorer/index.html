@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101110">
+  <title>Synth explorer · Strudel × SuperSonic</title>
+  <meta name="description" content="Combine the synths of every live session. Drag them to tracks, edit their clips and launch them together.">
+  <link rel="icon" href="../assets/icon.svg">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="@@ENGINE@@"></script>
+  <script defer src="./explorer.js"></script>
+</head>
+<body>
+  <main>
+    <div class="top">
+      @@BACK@@
+      <h1>Synth explorer</h1>
+      <div class="ex-views" role="group" aria-label="View">
+        <button type="button" id="edit" aria-pressed="true">Edit</button>
+        <button type="button" id="session" aria-pressed="false">Session</button>
+      </div>
+    </div>
+    <div class="kn-bar" id="toolbar">
+      <button type="button" id="stop">Stop</button>
+      <label class="ex-tempo">Tempo <input type="number" id="tempo" min="80" max="180" step="1"> BPM</label>
+      <div class="ss-lengths" id="blocks" role="group" aria-label="Clips start every">
+        <span>Clips start every</span>
+        <button type="button">1</button><button type="button">2</button><button type="button">4</button><button type="button">8</button>
+        <span>bars</span>
+      </div>
+      <button type="button" id="undo">Undo</button>
+      <button type="button" id="midi">Connect MIDI</button>
+      <span id="message" role="status"></span>
+    </div>
+    <div class="ex-board">
+      <aside class="ex-browser" aria-label="Synths">
+        <input type="search" id="search" placeholder="Find a synth or song" aria-label="Find a synth or song">
+        <div id="synths"></div>
+      </aside>
+      <div class="ss" id="grid"></div>
+    </div>
+    <section class="ed" id="editor" aria-label="Clip editor"></section>
+  </main>
+</body>
+</html>

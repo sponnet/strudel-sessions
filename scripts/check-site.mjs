@@ -29,6 +29,10 @@ await Promise.all([
   asset('./live.js', origin, /javascript/),
   asset('./styles.css', origin, /^text\/css/),
   asset('./assets/icon.svg', origin, /^image\/svg/),
+  asset('./explorer/', origin, /^text\/html/),
+  asset('./explorer/explorer.js', origin, /javascript/),
+  asset('./explorer/style.css', origin, /^text\/css/),
+  asset('./explorer/synths.json', origin, /^application\/json/),
   ...Object.keys(songs).map(async slug => {
     const route = './' + slug + '/'
     assert(home.includes('href="' + route + '"'), 'Missing studio ' + slug)
