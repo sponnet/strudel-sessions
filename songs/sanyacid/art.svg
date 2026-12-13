@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="art" viewBox="-232 -200 464 400" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="san-nebula">
+      <stop stop-color="#8f59ff" stop-opacity=".85"/>
+      <stop offset=".45" stop-color="#5751ff" stop-opacity=".55"/>
+      <stop offset=".8" stop-color="#7a28ff" stop-opacity=".21"/>
+      <stop offset="1" stop-color="#3423cf" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="san-node" cx=".35" cy=".29" r=".72">
+      <stop stop-color="#ffffff"/>
+      <stop offset=".25" stop-color="#eaff86"/>
+      <stop offset=".52" stop-color="#c1ff26"/>
+      <stop offset=".76" stop-color="#5bec68"/>
+      <stop offset="1" stop-color="#0d7766"/>
+    </radialGradient>
+    <radialGradient id="san-shell" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="165">
+      <stop stop-color="#070d24"/>
+      <stop offset=".21" stop-color="#0d1234"/>
+      <stop offset=".44" stop-color="#234080"/>
+      <stop offset=".62" stop-color="#25114f"/>
+      <stop offset=".86" stop-color="#542aab"/>
+      <stop offset="1" stop-color="#120c45"/>
+    </radialGradient>
+    <radialGradient id="san-filament" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="172">
+      <stop stop-color="#fffdc3"/>
+      <stop offset=".23" stop-color="#d8ff3f"/>
+      <stop offset=".47" stop-color="#39fbaa"/>
+      <stop offset=".62" stop-color="#68e8fe"/>
+      <stop offset=".76" stop-color="#9375ff"/>
+      <stop offset=".91" stop-color="#ae5ffc"/>
+      <stop offset="1" stop-color="#ef94ff"/>
+    </radialGradient>
+    <radialGradient id="san-foil" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="177">
+      <stop stop-color="#f8ffe3"/>
+      <stop offset=".32" stop-color="#b2fc28"/>
+      <stop offset=".56" stop-color="#0b678b"/>
+      <stop offset=".72" stop-color="#382281"/>
+      <stop offset=".87" stop-color="#9054ff"/>
+      <stop offset="1" stop-color="#b6aeff"/>
+    </radialGradient>
+    <path id="san-star" d="M-8 0Q-1.4 1 0 11Q1 1 8 0Q1 -1 0 -11Q-1 -1 -8 0Z" fill="#fdffbd"/>
+    <g id="san-corona">
+      <path d="M-37 -149Q0 -217 37 -149M-14 -160L0 -176L14 -160" stroke="#ad73ff" stroke-width="1.2" opacity=".8"/>
+      <circle cy="-183" r="2.8" fill="#d2ff81"/>
+      <path d="M0 -163V-175M0 -190V-194" stroke="#a27cff" stroke-width="1.6"/>
+      <circle cx="35" cy="-164" r="2" fill="#aa74ff"/>
+    </g>
+    <g id="san-petal">
+      <path d="M-25.7 3.9C-30.2 0.9 -35.6 -0.4 -39.2 -5C-42.8 -9.7 -46 -17 -47.2 -24.1C-48.3 -31.3 -47.2 -40.5 -46.1 -47.9C-45 -55.4 -42.4 -62.5 -40.9 -68.8C-39.4 -75.1 -38.8 -80.2 -37.1 -85.8C-35.4 -91.5 -34.6 -96.9 -30.7 -102.5C-26.7 -108.2 -21.4 -114.6 -13.6 -119.7C-5.9 -124.8 4.2 -130.3 15.9 -133.1C27.6 -135.8 40.9 -138.9 56.6 -136.2C72.4 -133.5 92.5 -123.5 110.5 -117.1L110.5 -117.1C101.4 -118.6 91.5 -121.4 83.3 -121.7C75 -122.1 66.7 -121.2 61.1 -119.3C55.5 -117.3 53.1 -113.2 49.5 -109.9C45.9 -106.5 44 -102.6 39.7 -99.4C35.3 -96.2 29.3 -93.8 23.3 -90.5C17.3 -87.3 9.6 -84.1 3.8 -79.9C-2 -75.7 -7.3 -70.7 -11.3 -65.5C-15.3 -60.4 -18.1 -54.7 -20.3 -49C-22.5 -43.2 -24.3 -36.8 -24.6 -30.9C-24.9 -25 -23 -19.4 -22.1 -13.6Z" fill="url(#san-shell)"/>
+      <path d="M-25.9 2.6C-30.2 -0.7 -35.5 -2.4 -38.8 -7.2C-42.2 -12.1 -45 -19.4 -45.9 -26.5C-46.7 -33.6 -45.3 -42.6 -44 -49.9C-42.6 -57.2 -39.7 -64.2 -37.9 -70.5C-36.1 -76.7 -34.9 -82 -32.9 -87.5C-30.8 -93.1 -29.6 -98.5 -25.6 -103.9C-21.6 -109.3 -16.4 -115.4 -8.9 -120.2C-1.4 -125 8.1 -130.1 19.3 -132.6C30.6 -135.1 43.5 -137.9 58.7 -135.3C73.9 -132.7 93.2 -123.2 110.5 -117.1L110.5 -117.1C96.3 -121.7 80.6 -128.8 68 -130.9C55.5 -132.9 44.4 -131.1 35.2 -129.3C26.1 -127.4 19.2 -123.5 13.1 -119.8C7 -116.1 2.9 -111.5 -1.4 -107C-5.6 -102.5 -8.9 -97.7 -12.5 -92.7C-16.1 -87.6 -19.8 -82.4 -23.2 -76.6C-26.6 -70.7 -30.5 -64.4 -33 -57.7C-35.5 -51.1 -37.8 -43.5 -38.2 -36.7C-38.7 -29.9 -37.7 -22.6 -35.6 -17.1C-33.5 -11.6 -29 -8.1 -25.7 -3.6Z" fill="url(#san-foil)"/>
+      <path d="M-26 1.4C-30.1 -2.2 -35.3 -4.3 -38.4 -9.3C-41.5 -14.3 -44 -21.6 -44.6 -28.7C-45.1 -35.8 -43.5 -44.4 -41.9 -51.6C-40.3 -58.8 -37.2 -65.7 -35.1 -71.9C-32.9 -78.1 -31.3 -83.4 -28.9 -88.9C-26.5 -94.4 -24.9 -99.7 -20.8 -105C-16.7 -110.2 -11.7 -115.9 -4.5 -120.4C2.7 -124.9 11.7 -129.7 22.5 -132.1C33.4 -134.4 45.9 -137 60.6 -134.5C75.2 -132 93.9 -122.9 110.5 -117.1" stroke="url(#san-filament)" stroke-width="3.8" opacity="1"/>
+      <path d="M-39.5 -14.9C-40.6 -20 -42.6 -24.7 -42.9 -30C-43.2 -35.3 -42.4 -41.4 -41.2 -46.9C-40.1 -52.4 -38 -57.9 -36.1 -62.9C-34.3 -68 -32.1 -72.6 -30.2 -77C-28.3 -81.4 -26.6 -85.4 -24.7 -89.5C-22.7 -93.5 -21.1 -97.4 -18.5 -101.3C-15.9 -105.1 -13.2 -109.1 -9.3 -112.7C-5.4 -116.3 -0.8 -120 4.9 -123.1C10.5 -126.2 17.1 -129.2 24.7 -131C32.3 -132.9 41.9 -133.2 50.5 -134.3" stroke="#dbfff9" stroke-width="1.69" opacity="0.82"/>
+      <path d="M-25.8 -2.9C-29.3 -7.3 -33.9 -10.6 -36.1 -16C-38.3 -21.5 -39.5 -28.8 -39.2 -35.6C-38.9 -42.5 -36.7 -50.2 -34.3 -57C-31.9 -63.7 -28.2 -70.1 -24.9 -76C-21.7 -81.9 -18.4 -87.2 -14.9 -92.3C-11.4 -97.5 -8.4 -102.3 -4.2 -106.9C0.1 -111.5 4.4 -116.2 10.6 -120C16.9 -123.8 24 -127.9 33.4 -129.8C42.8 -131.7 54.1 -133.5 67 -131.4C79.8 -129.3 96 -121.9 110.5 -117.1" stroke="#192668" stroke-width="1.2" opacity="0.74"/>
+      <path d="M-25.1 -6.9C-27.6 -12 -31.5 -16.2 -32.8 -22C-34.2 -27.7 -34.2 -34.9 -33.1 -41.4C-32.1 -47.9 -29.5 -54.8 -26.4 -61C-23.4 -67.2 -19 -73.2 -14.8 -78.6C-10.6 -84 -5.6 -88.9 -1.1 -93.5C3.3 -98.1 7.6 -102.3 11.9 -106.3C16.3 -110.4 19.7 -114.5 25 -117.9C30.3 -121.3 35.6 -125 43.6 -126.7C51.6 -128.4 61.8 -129.8 73 -128.2C84.1 -126.6 98 -120.8 110.5 -117.1" stroke="url(#san-filament)" stroke-width="2.7" opacity="1"/>
+      <path d="M-25.5 -9.9C-27.4 -15 -30.4 -19.6 -31.2 -25.1C-32 -30.7 -31.5 -37.2 -30.3 -43.2C-29 -49.1 -26.6 -55.3 -23.6 -61C-20.6 -66.7 -16.5 -72.2 -12.3 -77.1C-8.1 -82.1 -2.8 -86.6 1.8 -90.8C6.5 -95 11.3 -98.6 15.5 -102.3C19.7 -106 22.9 -109.6 27.1 -113C31.3 -116.3 34.7 -120 40.5 -122.3C46.3 -124.7 53.4 -127.1 62.1 -127.2C70.8 -127.4 82.4 -124.6 92.6 -123.3" stroke="url(#san-filament)" stroke-width="1.2" opacity="0.74"/>
+      <path d="M-24.1 -9.8C-26 -15.2 -29.1 -20.1 -29.8 -26C-30.4 -31.8 -29.6 -38.7 -28.1 -45C-26.5 -51.2 -23.8 -57.5 -20.3 -63.3C-16.8 -69.1 -12 -74.7 -7.1 -79.7C-2.2 -84.6 4 -88.9 9.1 -93.1C14.2 -97.2 19.3 -100.7 23.6 -104.4C28 -108 30.8 -111.9 35.4 -115.2C39.9 -118.5 44 -122.2 51 -123.9C58 -125.7 67.4 -126.7 77.3 -125.6C87.2 -124.5 99.4 -119.9 110.5 -117.1" stroke="url(#san-filament)" stroke-width="1.2" opacity="0.52"/>
+      <path d="M-26.2 -19.6C-26.5 -24.1 -27.4 -28.5 -27.1 -33C-26.8 -37.5 -25.8 -42.3 -24.4 -46.8C-23 -51.2 -21.1 -55.7 -18.7 -59.9C-16.3 -64.1 -13.4 -68.2 -10 -72C-6.6 -75.8 -2.4 -79.4 1.8 -82.7C6 -85.9 10.9 -88.7 15.2 -91.4C19.5 -94.2 23.8 -96.4 27.4 -99C31 -101.5 33.8 -104 36.6 -106.6C39.4 -109.1 41.3 -112 44.2 -114.4C47.2 -116.8 50.9 -118.8 54.3 -121" stroke="url(#san-filament)" stroke-width="2.5" opacity="0.9" stroke-dasharray=".3 5.2"/>
+      <path d="M-22.2 -13.5C-23.1 -19.2 -25.1 -24.8 -24.8 -30.7C-24.6 -36.6 -22.8 -43 -20.6 -48.8C-18.4 -54.6 -15.6 -60.3 -11.7 -65.5C-7.7 -70.7 -2.4 -75.7 3.3 -79.9C9.1 -84.1 16.8 -87.4 22.7 -90.7C28.7 -94 34.6 -96.4 39 -99.6C43.4 -102.9 45.3 -106.8 48.9 -110.1C52.6 -113.4 55 -117.5 60.7 -119.5C66.4 -121.4 74.7 -122.3 83 -121.9C91.3 -121.5 101.3 -118.7 110.5 -117.1" stroke="url(#san-filament)" stroke-width="1.4" opacity="1"/>
+      <path d="M-25.6 -4.7C-28.7 -9.3 -33 -13.1 -34.8 -18.7C-36.7 -24.3 -37.3 -31.6 -36.7 -38.3C-36 -45 -33.6 -52.3 -31 -58.9C-28.3 -65.4 -24.2 -71.6 -20.6 -77.3C-16.9 -83 -12.8 -88.1 -8.9 -93.1C-5 -98 -1.5 -102.6 2.8 -107C7.1 -111.3 11.1 -115.7 16.9 -119.3C22.7 -122.9 29.1 -126.7 37.9 -128.5C46.7 -130.3 57.5 -131.9 69.6 -130C81.7 -128.1 96.9 -121.4 110.5 -117.1" stroke="url(#san-filament)" stroke-width="2.5" opacity="0.45"/>
+      <path d="M-2.1 -75.9C0.9 -78.1 3.7 -80.4 6.8 -82.4C9.9 -84.4 13.4 -86.2 16.6 -87.9C19.8 -89.6 23.2 -91.1 26.2 -92.6C29.2 -94.1 32.1 -95.5 34.5 -97C37 -98.5 39.2 -100.1 41.1 -101.7C43 -103.4 44.4 -105.2 46 -107C47.6 -108.8 48.8 -110.7 50.5 -112.4C52.1 -114.1 53.7 -115.9 56 -117.3C58.3 -118.7 60.9 -119.9 64.1 -120.8C67.2 -121.6 71.4 -121.7 75.1 -122.2" stroke="#e1fbff" stroke-width="0.84" opacity="0.55"/>
+      <path d="M-39 -6.1C-41 -10 -43.7 -13.4 -45 -17.8C-46.3 -22.3 -47 -27.7 -47 -32.8C-47.1 -37.9 -46.1 -43.4 -45.2 -48.4C-44.3 -53.4 -42.7 -58.2 -41.5 -62.6C-40.3 -67.1 -39.1 -71.1 -38 -75C-37 -78.8 -36.4 -82.4 -35.3 -86C-34.3 -89.6 -33.5 -93.1 -31.7 -96.8C-30 -100.5 -28 -104.3 -24.8 -108C-21.7 -111.7 -17.7 -115.6 -12.8 -119C-7.9 -122.4 -1.2 -125.3 4.6 -128.5" stroke="#8dfdff" stroke-width="0.89" opacity="0.5"/>
+      <g transform="translate(-10.84 -115.94)"><circle r="7" fill="#121139" stroke="#6bfbf2" stroke-width="1.6"/><circle r="4.3" fill="url(#san-node)"/></g>
+    </g>
+  </defs>
+
+  <ellipse rx="227" ry="199" fill="url(#san-nebula)"/>
+  <g stroke="#8878ee">
+    <circle r="167" stroke-width="1.1"/>
+    <circle r="160" stroke-dasharray="1 9" opacity=".8"/>
+    <circle r="172" stroke-dasharray="1 15" opacity=".64"/>
+    <ellipse rx="233" ry="60" transform="rotate(-17)" stroke="#b288ff" stroke-width="1.4"/>
+    <ellipse rx="224" ry="51" transform="rotate(-17)" stroke="#66e5fa" stroke-width="1.5" stroke-dasharray=".1 8"/>
+  </g>
+  <g>
+    <use href="#san-corona" transform="rotate(0)"/>
+    <use href="#san-corona" transform="rotate(45)"/>
+    <use href="#san-corona" transform="rotate(90)"/>
+    <use href="#san-corona" transform="rotate(135)"/>
+    <use href="#san-corona" transform="rotate(180)"/>
+    <use href="#san-corona" transform="rotate(225)"/>
+    <use href="#san-corona" transform="rotate(270)"/>
+    <use href="#san-corona" transform="rotate(315)"/>
+  </g>
+  <g>
+    <use href="#san-petal" transform="rotate(0)"/>
+    <use href="#san-petal" transform="rotate(45)"/>
+    <use href="#san-petal" transform="rotate(90)"/>
+    <use href="#san-petal" transform="rotate(135)"/>
+    <use href="#san-petal" transform="rotate(180)"/>
+    <use href="#san-petal" transform="rotate(225)"/>
+    <use href="#san-petal" transform="rotate(270)"/>
+    <use href="#san-petal" transform="rotate(315)"/>
+  </g>
+  <g transform="rotate(-17)">
+    <path d="M-233 0A233 60 0 0 0 233 0" stroke="#144469" stroke-width="4" opacity=".7"/>
+    <path d="M-233 0A233 60 0 0 0 233 0" stroke="#98fffa" stroke-width="1.6"/>
+    <circle cx="-212" cy="24.9" r="12" fill="#1e1646" stroke="#6cfcff" stroke-width="1.8"/>
+    <circle cx="-212" cy="24.9" r="8.5" fill="url(#san-node)"/>
+    <circle cx="127" cy="50.3" r="4" fill="url(#san-node)"/>
+    <use href="#san-star" transform="translate(201 -30.4) rotate(17)"/>
+    <use href="#san-star" transform="translate(-69 57) rotate(17) scale(.8)"/>
+  </g>
+  <circle r="31" fill="#101131" stroke="#aaff7e" stroke-width="1.8"/>
+  <circle r="26" stroke="#ddff63" stroke-dasharray=".1 4" stroke-width="2.1"/>
+  <circle r="19.5" fill="url(#san-node)"/>
+  <path d="M-13 0Q0 -15 13 0Q0 14 -13 0" fill="#091535"/>
+  <circle r="3.1" fill="#ceffc0" cy="0"/>
+  <use href="#san-star" transform="translate(-12 -13) scale(.7)"/>
+</svg>

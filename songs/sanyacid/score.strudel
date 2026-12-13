@@ -1,0 +1,182 @@
+// Sanyacid · Cosmosis  /  one cycle is one bar, after the short pickup.
+setcpm(143.06327/4)
+const at = (bar, length, part) => bar
+  ? arrange([bar,silence],[length,part],[280,silence])
+  : arrange([length,part],[280,silence])
+const bars = (count,fn) => arrange(...Array.from({length:count},(_,i)=>[1,fn(i)]))
+const grid = (count,fn) => sequence(...Array.from({length:count},(_,i)=>{
+  const hit=fn(i)
+  return hit ? pure(hit) : silence
+}))
+const spans = (part,ranges) => stack(...ranges.map(([bar,n])=>at(bar,n,part)))
+
+// Quarter-note thump, with two different rolls answering every fourth bar.
+const four = s("sakick*4")
+const skip = s("sakick sakick sakick [sakick ~ sakick sakick]")
+const rapid = s("sakick sakick sakick sakick*4")
+const kickPhrase = arrange([3,four],[1,skip],[3,four],[1,rapid])
+const kickTrack = stack(
+  at(4,3,four), at(7,1,s("sakick ~ ~ sakick*4")),
+  at(8,16,four), at(24,16,kickPhrase),
+  at(40,3,four), at(43,1,skip), at(44,3,four),
+  at(47,1,s("sakick ~ ~ [sakick ~ sakick sakick]")),
+  at(48,24,kickPhrase), at(72,40,four), at(113,15,four),
+  at(129,91,four), at(220,1,s("sakick ~ ~ ~")), at(221,15,four),
+  at(236,1,s("sakick sakick sakick*2 [sakick sakick ~ sakick]")),
+  at(237,31,kickPhrase),
+  at(268,1,s("sakick*2 [sakick sakick ~ sakick] sakick*4 sakick*4")),
+  at(269,1,s("sakick ~ ~ ~"))
+).gain(.55)
+
+// The octave stays strong between kicks. Only the end of the phrase jumps up.
+const pedal = note("[~ e1]*4").s("sabass").clip(.978)
+const turnUp = note("~ e1 ~ e1 ~ e1 ~ [d2 e2]").s("sabass").clip(.978)
+const bassPhrase = arrange([1,turnUp],[1,pedal])
+const bassTrack = stack(
+  at(16,31,pedal), at(48,24,pedal),
+  at(76,36,bassPhrase), at(113,15,bassPhrase), at(129,15,bassPhrase),
+  at(144,76,pedal), at(221,48,pedal),
+  at(269,7,pedal.velocity(mini('<.86 .64 .44 .25 .10 .026 .003>')))
+).gain(.188)
+
+// The low coil slides across beat three. The turnaround trades the last D for B.
+const coilNotes = 'e2 e3 e2 b2 e2 e3 e2 e3 - e2 d3 e2 e2 d3 e2 d3'.split(' ')
+const coil = (level,opening=false,sweep=0) => bars(8,b => grid(16,i => {
+  const turn = b%4===3 && i>=13
+  const pitch = turn ? ['e3','b2','b2'][i-13] : coilNotes[i]
+  if (pitch==='-') return
+  const accent = [1,.84,.88,1.14,.91,.89,1,1.19,0,.98,1.1,.9,.98,1.07,.88,1.08][i]
+  const cut = sweep===1 ? [322,346,401,419,469,492,518,490][b]
+    : sweep ? [350,402,490,450,363,397,478,345][b] : [490,560,465,410,394,435,520,650][b]
+  const rise = opening && b===0 ? Math.min(1,.27+i*.14) : 1
+  return {s:'sacoil',note:pitch,cutoff:cut*(sweep?1:accent),accent,sweep,
+    bend:i===7 ? -12 : turn && i===14 ? -7 : 0, room:.35,gain:.061*rise*level}
+}))
+const coilTrack = stack(at(0,8,coil(1,true)), at(8,16,coil(.93)),
+  spans(coil(.92,false,1),[[24,8],[113,8],[129,8]]),
+  spans(coil(.91,false,.59),[[32,15],[48,8],[121,7],[137,8]]),
+  at(112,1,coil(1.09)),at(220,17,coil(.96,false,.41)),
+  spans(coil(.84,false,.57),[[56,16],[145,32],[237,32]]),at(47,1,coil(.34)),at(128,1,coil(.55,false,.85)))
+
+// Interlock two sets of overtones of E, a sixteenth apart.
+const teeth = [10,14,8,12,6,9,5,8,4,6,3,5,3,4,2,3, 3,4,3,5,4,6,4,6,5,8,6,10,7,11,8,13]
+const ripple = (level) => grid(32,i=>{
+  const h=teeth[i]
+  return {s:'sapulse',note:'e3',cutoff:164.5*h,pan:.5+.21*Math.sin(i*.47),
+    gain:level*.034*Math.sqrt(5/h),room:.52}
+}).slow(2)
+const undercurrent = grid(16,i=>({s:'sapulse',note:i%4===3?'b2':'e2',
+  cutoff:[490,645,330,493,415,740,490,810,580,730,490,593,410,645,493,820][i],
+  gain:i%2?.009:.011,room:.26}))
+const pulseTrack = stack(at(8,16,ripple(1)), at(213,7,ripple(1.35)),at(221,16,ripple(1.16)),
+  spans(undercurrent,[[32,15],[48,8],[121,7],[137,8]]))
+
+// The resonance climbs over fifteen bars. The beat cuts out for the high whistle.
+const flare = [1320,1718,1792,2114,2116,2278,2446,2610,2126,3250,3424,3750,3914,3540,3054,2134]
+const ray = (cut,level,sharp=false,solo=false) => grid(16,i=>{
+  if(i===8) return
+  const hz=solo?flare[i]:cut*(1+.014*Math.sin(i*.4))*(i%2===1?.915:1)
+  return {s:'saray',note:sharp?'e3':'e2',gain:.077*level*(i%2===0?.92:1),pan:.5+(sharp?.08:.24)*Math.sin(i*.74),
+    cutoff:hz,accent:i===7?1:0,sweep:solo?2:0,room:solo?.2:.33}
+})
+const climb = bars(15,b=>ray(724*Math.pow(4.38,b/14),.94+.08*Math.sin(b*1.7)))
+const restart = bars(8,b=>ray([1130,1150,1300,1460,1620,1780,2020,2270][b],1,true))
+const rayTrack = stack(at(32,15,climb),at(47,1,ray(1,1.02,true,true)),
+  spans(restart,[[48,8],[121,7],[137,8],[229,8]]),at(128,1,note("b4 f4 e4 ~ b4 f4 e4 ~").s("saprism").gain(.017).lpf(2070).room(.62)),
+  spans(bars(16,b=>ray([2450,2560,3010,3410,3650,4160,4600,3210,
+    2440,2540,2850,2970,3850,4170,3960,3020][b],.85,true)),[[56,16],[145,32],[237,16]]),
+  at(253,16,bars(16,b=>ray([3020,3300,3640,4460,4510,3650,3270,2970,
+    2970,2970,3350,4460,4450,3660,3290,2970][b],.98,true))))
+
+// Lead. The rising and falling versions share a high E, then dart around B and C.
+const hookNotes = [
+  'e5 b4 e4 - - - b4 c5 e4 - - - c5 - b4 -',
+  'e5 b4 e4 - - e4 a4 b4 - - - e4 c5 - b4 -',
+  'e5 b4 e4 - - e4 b4 a4 - - - e4 c5 - b4 -'
+].map(line=>line.split(' '))
+const filterArcs = [1730,1750,2430,4760,5210,3960,2270,3470,
+  1430,1670,2760,4620,5460,4190,2340,3270]
+const prism = (bright) => bars(16,b=>grid(16,i=>{
+  const n=hookNotes[[0,1,0,2][b%4]][i]
+  if(n==='-') return
+  const q=(b+1)%16
+  const hz=filterArcs[b]+(filterArcs[q]-filterArcs[b])*Math.pow(i/16,1.72)
+  const turn=.94+.091*Math.sin(.53*i+b*1.6)+.089*(i%3)
+  const weight=[1.01,1.05,.68,.5,.5,.49,.7,1.2][b%8]
+  return {s:'saprism',note:n,gain:.096*weight*(b===0&&i===0?.44:1),cutoff:hz*turn*bright*.98,
+    accent:Math.min(1,Math.max(0,(hz-1440)/2700)),bend:i===7||i===12?-.81:0,
+    room:.975,pan:.5+.075*Math.sin(b*.9+i*.6)}
+}))
+const leadTrack = stack(at(56,16,prism(1.12)),spans(prism(.94),[[145,16],[237,16]]),
+  spans(prism(1.05),[[161,16],[253,16]]))
+
+// The high note dissolves into a stuttering reed after the last kick.
+const tail = (last) => bars(8,b=>grid(16,i=>{
+  const level=(last?[1,.86,.65,.42,.18,.05,.01,0]:[1,.91,.86,1,.9,.82,.58,.32])[b]
+  const wobble = Math.sin(i*.45+b*1.35)
+  return {s:'saray',note:'e3',gain:.05*level*(.93+.13*Math.sin(i*1.72+b)),cutoff:2320+630*wobble+258*b,
+    sweep:1,accent:0,room:.92,bend:wobble*.32+.14*Math.sin(i*2.7),pan:.5+.15*Math.sin(i*.37)}
+}))
+const releaseTrack = stack(at(72,8,tail(false)),at(269,7,tail(true)))
+
+// Hats catch the offbeats, then split the last one around the kick roll.
+const metal = bars(4,b=>grid(16,i=>{
+  const split=i>12
+  const open=split ? i!==14 : i%4===2
+  if(i===8) return
+  return {s:'sahat',gain:open?(split?.162:.193):i===0?.107:.068,
+    decay:open?(split?.111:.18):.073,pan:open?.54:.38,room:open?.17:.09}
+}))
+const cymbals = [8,12,16,24,32,40,48,56,64,72,76,80,88,96,104,113,121,129,137,
+  145,153,161,169,177,181,189,197,205,213,220,221,229,237,245,253,261,269]
+const snare = grid(16,i=>[4,10,12,15].includes(i)?{s:'sasnare',
+  gain:i%4===0?.094:.057,decay:i%4===0?.195:.086,room:.64,pan:i===10?.72:.47}:null)
+const ticking = grid(16,i=>({s:'sahat',gain:i%4===0?.064:.041,
+  decay:i%2===1?.078:.066,pan:i%2===1?.46:.57,room:.12}))
+const drumsTrack = stack(
+  spans(ticking,[[12,12],[47,1],[80,32],[177,12]]),
+  spans(metal,[[24,23],[48,24],[113,15],[129,48],[189,31],[221,48]]),
+  ...cymbals.map(b=>at(b,1,pure({s:'sacrash',gain:.105,decay:b===269?1.93:1.55,room:.48}))),
+  spans(snare.velocity(.47),[[96,1],[100,1],[104,1],[108,4],[207,2],[211,2]]),
+  spans(s("sasnare").gain(.108).decay(.83).room(.84),[[96,1],[97,1],[100,1],[101,1],[104,1],[105,1],[108,1],[109,1]]),
+  spans(s("~ ~ sasnare*2 sasnare*4").gain(.069).decay(.115).room(.54),[[111,1],[212,1],[236,1]]))
+
+// A hollow six-note answer. Shift the emphasis between the third and eighth harmonic.
+const glass = bars(32,b=>grid(8,i=>{
+  const n=['-','d4','e4','b3','bb4','-','bb4','b4'][i]
+  if(n==='-')return
+  const high=i<4 && ((b>=1&&b<5)||(b>=11&&b<17)||(b>=20&&b<27)||b===31)
+  const pitch=[0,293.66,329.63,246.94,466.16,0,466.16,493.88][i]
+  return {s:'sabubble',note:n,cutoff:pitch*(high?8:3),accent:high?1:0,
+    gain:(high?.046:.026)*(b<16?1:1.37),room:1.04,pan:.5+.33*Math.sin(b*.7+i*2.35)}
+}))
+const spiral = pure({s:'saorbit',note:'e1',cutoff:4050,gain:.055,room:.68,sweep:1})
+const answer = bars(4,b=>grid(16,i=>[2,4,10,14].includes(i)?{
+  s:'saorbit',note:'e2',cutoff:[1190,1207,1215,1180][b],sweep:0,
+  decay:i===4?[.367,.425,.302,.391][b]:.082,gain:.081,room:.55}:null))
+const orbits = stack(at(80,32,glass),at(177,12,spiral),at(177,4,answer.velocity(.36)),
+  at(181,8,answer.velocity(.8)),at(189,24,answer),
+  at(193,20,glass.velocity(.38)))
+
+// Wide, soft shimmer in the spaces between the two acid lines.
+const mist = note("<[e4,b4] [e4,d5] [b3,e4] [e4,g4]>").slow(4).s("sapad").lpf(1570).room(.78)
+const airTrack = stack(at(0,1,pure({s:'sapad',note:'d4',gain:.006,cutoff:1750,room:1.1,pickup:true})),
+  at(0,4,mist.gain(.013)),at(72,40,mist.gain(.017)),
+  at(177,36,mist.gain(.014)),at(269,4,mist.gain(.009)),
+  spans(s("saair").gain(.123).lpf(7600).room(.65),
+    [[7,1],[23,1],[55,1],[87,1],[95,1],[99,1],[103,1],[107,1],[111,1],
+     [128,1],[144,1],[176,1],[212,1],[236,1],[268,1]]))
+
+// Synthesized speech gestures. Each tuple sets the duration and mouth movement.
+const utterance = timeCat(...[
+  [8], [1.32,'g2',2,3.8,.14],[1.24,'a2',2.4,2,.63],[2.7,'b2',3.3,4,1.8],
+  [1.26,'a2',3.8,3,.12],[2.7,'g2',2,.42,.71],[1.6,'g2',3.4,3,.22],
+  [1.85,'a2',2,2.1,1.46],[1.27,'f2',3,4,.23],[2.07,'g2',3.35,1,.21],
+  [1.2,'f2',3.1,3,.27],[2.77,'a2',3.1,4,1.7],[1.02,'f2',2,2.23,.1],
+  [1.83,'g2',2.8,2,.6],[2.14,'e2',2.57,2.92,.73],[1.41,'e2',3.9,3.5,1.02],[2]
+].map(([n,pitch,vowel,end,air])=>[n,pitch?pure({s:'savoice',note:pitch,vowel,end,air,
+  gain:.125,room:.56}):silence])).slow(2.5)
+const voices = stack(at(189,3,utterance),at(269,3,utterance.velocity(.93)))
+
+stack(kickTrack,bassTrack,coilTrack,pulseTrack,rayTrack,leadTrack,releaseTrack,
+  drumsTrack,orbits,airTrack,voices).ribbon(0,276)

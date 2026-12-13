@@ -36,12 +36,14 @@ h1 span {color:var(--green)}
 .primary {background:var(--green);color:#15200d;font-weight:650;line-height:1.2;flex-shrink:0;min-height:49px;min-width:132px;padding:0 23px;border-radius:50px;margin-bottom:3px;letter-spacing:-.02em}
 .primary:hover {background:#d6ff88}
 .primary svg {width:19px}
-.covers {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:36px clamp(16px,1.65vw,28px)}
+.covers {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:36px clamp(14px,1.2vw,20px)}
 article {position:relative;container-type:inline-size;--cover-unit:1cqw}
 #blue-beings {--accent:#a4ecff;--base:#0a1a31;--glow:#143f65}
 #les-grandes-marches {--accent:#ffc58c;--base:#281718;--glow:#67301d}
 #the-arrival {--accent:#d1bfff;--base:#1a1233;--glow:#402575}
 #bleed-the-303 {--accent:#ffac82;--base:#251815;--glow:#612214}
+#sanyacid {--accent:#c7ff55;--base:#0d0a28;--glow:#372473}
+#sanyacid .art img {width:98%;left:1%;height:80%;top:9%}
 #feeling-good {--accent:#ffe596;--base:#251023;--glow:#7f1e4c}
 .studio {display:block}
 .art {position:relative;overflow:hidden;isolation:isolate;aspect-ratio:1;border-radius:14px;background:radial-gradient(ellipse at 60% 48%,var(--glow),var(--base) 78%)}
@@ -105,10 +107,8 @@ dialog strong {color:#fff;font-weight:600}
   h1 {font-size:clamp(56px,6.6vw,82px)}
   .credits {margin-top:38px}
 }
-@media (660px < width < 1080px) {
-  .covers {grid-template-columns:repeat(6,minmax(0,1fr))}
-  .covers article {grid-column:span 2}
-  .covers article:nth-child(3n+1):nth-last-child(2) {grid-column:2/span 2}
+@media (max-width:1199px) {
+  .covers {grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media (max-width:1020px) {
   .wrap {width:91%}

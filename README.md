@@ -1,6 +1,6 @@
 # Strudel × SuperSonic · Live sessions
 
-Play five arrangements live in the browser, or open a cover to edit the score and synths while the music plays. Each studio has a scrolling track view and controls for saving your edits.
+Play the arrangements live in the browser, or open a cover to edit the score and synths while the music plays. Each studio has a scrolling track view and controls for saving your edits.
 
 | Track | Original artist | Studio |
 | --- | --- | --- |
@@ -9,10 +9,13 @@ Play five arrangements live in the browser, or open a cover to edit the score an
 | The Arrival | FaderX | `/the-arrival/` |
 | Bleed the 303 | Akona & Nick Slater | `/bleed-the-303/` |
 | Feeling Good | Hypaton & David Guetta | `/feeling-good/` |
+| Sanyacid | Cosmosis | `/sanyacid/` |
 
 For the Moderat bass, jump to **Drop** and adjust **Bass reverb**. The reverb carries across notes and briefly ducks under the kick.
 
 In Feeling Good, the lead is a wordless synthesized baritone. Edit **fgvoice** to change its vowels, breath and vibrato. Jump to **Build 2** to hear the pulse continue through the impact halfway to the second drop.
+
+In Sanyacid, jump to **Spiral** and turn the **Lead** cutoff while the hook plays. Two staggered echoes fill the gaps between notes. **Voices** pairs a rising whistle with a wordless synth interpretation of the spoken interlude.
 
 ## Run locally
 

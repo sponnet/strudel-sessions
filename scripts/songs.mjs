@@ -4,5 +4,6 @@ export const songs = {
   'les-grandes-marches': 'les-grandes-marches-supersonic',
   'the-arrival': 'the-arrival-supersonic',
   'bleed-the-303': 'bleed-the-303',
-  'feeling-good': null
+  'feeling-good': null,
+  'sanyacid': null
 }
