@@ -62,6 +62,8 @@
     session.running = true
     tick()
   }
+  // The start of the next bar, in the time of the engine.
+  session.grid = () => ({ downbeat: nextAt, bar: song.bar })
   session.halt = () => {
     if (!session.running) return
     parked = session.position()
@@ -198,7 +200,31 @@
   stopButton.onclick = stopAll
   const hardware = make('span')
   hardware.setAttribute('role', 'status')
-  options.append(lengths, stopButton, hardware)
+  const exportButton = make('button', '', 'Export MIDI')
+  exportButton.type = 'button'
+  exportButton.title = 'Download unique clips per track as a ZIP. Alt-click a clip to save just that MIDI file.'
+  const exportStatus = make('span')
+  exportStatus.setAttribute('role', 'status')
+  exportStatus.hidden = true
+  function saveMidi(selected) {
+    const files = clipExport.files(song, tracks, clipBars, selected)
+    exportStatus.hidden = false
+    if (!files.length) {
+      exportStatus.textContent = 'No notes to export.'
+      return
+    }
+    const link = make('a')
+    const slug = location.pathname.split('/').filter(Boolean).at(-1) || 'session'
+    const blob = selected ? new Blob([files[0].data], { type: 'audio/midi' }) : clipExport.archive(files)
+    link.download = slug + '-' + (selected ? files[0].name : clipBars + 'bar-clips.zip')
+    link.href = URL.createObjectURL(blob)
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000)
+    exportStatus.textContent = selected ? 'Saved ' + files[0].name :
+      'Exported ' + files.length + ' unique MIDI clips.'
+  }
+  exportButton.onclick = () => saveMidi()
+  options.append(lengths, stopButton, exportButton, hardware, exportStatus)
   board.before(options)
 
   const panel = make('div', 'ss')
@@ -304,7 +330,10 @@
         cell.dataset.lane = lane
         cell.style.setProperty('--tr-ink', color)
         cell.setAttribute('aria-label', clip ? name + ', ' + label : name + ', empty slot, stops the track')
-        if (clip) cell.innerHTML = sketch(lane, clip, ranges[lane])
+        if (clip) {
+          cell.title = 'Alt-click to export this MIDI clip'
+          cell.innerHTML = sketch(lane, clip, ranges[lane])
+        }
         else cell.tabIndex = -1
         row.append(cell)
         return cell
@@ -318,7 +347,15 @@
     const button = event.target.closest('button')
     if (!button) return
     const scene = Number(button.dataset.scene)
-    if (button.dataset.lane !== undefined) return launch(Number(button.dataset.lane), scene)
+    if (button.dataset.lane !== undefined) {
+      const lane = Number(button.dataset.lane)
+      if (event.altKey) {
+        const clip = clipAt(lane, scene)
+        if (clip) saveMidi({ lane, start: clip.start })
+        return
+      }
+      return launch(lane, scene)
+    }
     launchScene(scene)
     ensurePlaying()
   })

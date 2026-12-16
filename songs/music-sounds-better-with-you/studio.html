@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../assets/icon.svg">
+<meta name="theme-color" content="#111632">
+<title>Music Sounds Better With You · Stardust · Strudel × SuperSonic</title>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<main>
+<div class="row top">
+@@BACK@@
+<div class="badge"><svg width="32" height="22" viewBox="0 0 32 22" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M0 16h3L8 4l1 14 7-16 1 18 7-16 1 13 3-9h4"/></svg>Strudel × SuperSonic</div>
+<div class="engine"><i id="led"></i><span id="status" role="status">Ready</span></div>
+</div>
+<header><div>
+<div class="meta">Stardust</div>
+<h1>Music Sounds<br><span>Better With You</span></h1>
+<div class="byline"><span id="tempo">124 BPM</span><i></i>F major<i></i>136 bars</div>
+</div>@@ART@@
+</header>
+<section class="transport" aria-label="Playback">
+<button id="play" aria-label="Play"><svg id="goIcon" width="27" height="27" viewBox="0 0 24 24" fill="currentColor"><path d="M6 3.2L21 12 6 20.8Z"/></svg><svg id="pauseIcon" width="27" height="27" viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg></button>
+<div class="seek"><svg viewBox="0 0 900 68" preserveAspectRatio="none" aria-hidden="true"><defs><path id="wave" d="M1.5 25.0v18.1M4.5 23.9v20.1M7.5 25.3v17.4M10.5 24.1v19.7M13.5 25.1v17.8M16.5 24.3v19.4M19.5 24.9v18.3M22.5 24.6v18.8M25.5 24.6v18.8M28.5 25.0v18.1M31.5 23.9v20.1M34.5 23.4v21.1M37.5 23.9v20.1M40.5 25.0v18.1M43.5 23.8v20.3M46.5 24.9v18.2M49.5 24.0v20.0M52.5 16.4v35.2M55.5 9.8v48.4M58.5 7.7v52.6M61.5 7.4v53.1M64.5 9.3v49.3M67.5 8.9v50.1M70.5 9.7v48.6M73.5 10.2v47.5M76.5 7.0v53.9M79.5 10.2v47.6M82.5 11.0v45.9M85.5 10.2v47.5M88.5 9.8v48.4M91.5 7.7v52.6M94.5 7.4v53.1M97.5 9.3v49.3M100.5 9.2v49.7M103.5 9.9v48.2M106.5 10.2v47.6M109.5 7.2v53.6M112.5 10.2v47.6M115.5 11.1v45.7M118.5 8.2v51.6M121.5 10.1v47.9M124.5 5.3v57.5M127.5 10.3v47.3M130.5 9.1v49.8M133.5 8.9v50.2M136.5 10.1v47.9M139.5 9.9v48.1M142.5 7.2v53.6M145.5 10.2v47.6M148.5 11.1v45.7M151.5 8.3v51.4M154.5 10.1v47.8M157.5 4.2v59.6M160.5 7.2v53.7M163.5 7.9v52.1M166.5 7.6v52.8M169.5 10.1v47.8M172.5 5.4v57.2M175.5 9.0v50.0M178.5 7.6v52.8M181.5 7.8v52.4M184.5 7.2v53.7M187.5 7.9v52.1M190.5 5.3v57.4M193.5 10.1v47.8M196.5 9.8v48.4M199.5 7.8v52.4M202.5 8.5v51.0M205.5 5.4v57.2M208.5 8.3v51.5M211.5 7.1v53.8M214.5 6.7v54.5M217.5 6.8v54.3M220.5 7.4v53.1M223.5 9.3v49.3M226.5 5.7v56.7M229.5 7.6v52.9M232.5 7.2v53.6M235.5 7.4v53.2M238.5 5.9v56.2M241.5 9.2v49.6M244.5 10.5v47.0M247.5 9.7v48.6M250.5 8.3v51.4M253.5 5.2v57.5M256.5 7.1v53.9M259.5 6.5v55.1M262.5 6.5v55.1M265.5 7.0v54.0M268.5 4.5v59.1M271.5 7.4v53.2M274.5 11.3v45.4M277.5 8.6v50.9M280.5 6.6v54.7M283.5 4.9v58.1M286.5 4.8v58.4M289.5 7.3v53.5M292.5 6.6v54.9M295.5 9.5v49.0M298.5 10.1v47.9M301.5 7.1v53.9M304.5 8.9v50.1M307.5 8.3v51.4M310.5 8.5v51.0M313.5 6.3v55.3M316.5 5.1v57.8M319.5 4.1v59.9M322.5 7.6v52.7M325.5 8.8v50.5M328.5 9.9v48.2M331.5 7.7v52.5M334.5 4.9v58.1M337.5 7.5v52.9M340.5 7.6v52.7M343.5 6.8v54.4M346.5 7.7v52.5M349.5 5.1v57.8M352.5 9.9v48.2M355.5 9.1v49.7M358.5 6.3v55.4M361.5 8.3v51.4M364.5 7.7v52.7M367.5 2.5v63.0M370.5 11.5v45.1M373.5 21.3v25.3M376.5 21.2v25.7M379.5 21.2v25.7M382.5 13.6v40.8M385.5 9.6v48.8M388.5 9.3v49.5M391.5 7.1v53.7M394.5 9.9v48.2M397.5 7.0v54.0M400.5 11.3v45.4M403.5 9.9v48.2M406.5 11.2v45.6M409.5 9.4v49.1M412.5 9.9v48.2M415.5 5.1v57.8M418.5 9.9v48.2M421.5 9.6v48.8M424.5 9.9v48.2M427.5 9.9v48.2M430.5 7.1v53.7M433.5 11.1v45.8M436.5 9.7v48.5M439.5 9.5v48.9M442.5 8.1v51.8M445.5 7.3v53.4M448.5 9.1v49.7M451.5 8.6v50.8M454.5 9.6v48.8M457.5 10.1v47.9M460.5 9.4v49.1M463.5 7.0v54.0M466.5 11.3v45.4M469.5 10.3v47.4M472.5 9.5v48.9M475.5 8.0v52.1M478.5 7.3v53.4M481.5 9.1v49.7M484.5 9.0v50.0M487.5 7.9v52.3M490.5 13.6v40.7M493.5 18.4v31.1M496.5 23.4v21.3M499.5 25.6v16.8M502.5 20.7v26.6M505.5 18.5v31.0M508.5 17.8v32.3M511.5 17.5v32.9M514.5 21.0v26.0M517.5 19.1v29.9M520.5 25.6v16.8M523.5 23.8v20.4M526.5 25.0v17.9M529.5 21.6v24.8M532.5 19.6v28.9M535.5 20.3v27.5M538.5 16.8v34.4M541.5 18.7v30.5M544.5 17.2v33.6M547.5 21.3v25.3M550.5 23.7v20.5M553.5 25.5v17.0M556.5 19.1v29.8M559.5 19.4v29.2M562.5 18.4v31.1M565.5 17.0v33.9M568.5 18.1v31.8M571.5 20.1v27.8M574.5 23.3v21.4M577.5 25.6v16.9M580.5 25.5v17.0M583.5 18.5v31.0M586.5 21.3v25.4M589.5 19.1v29.7M592.5 16.4v35.2M595.5 20.6v26.8M598.5 21.3v25.3M601.5 21.3v25.3M604.5 24.5v19.1M607.5 24.5v19.1M610.5 21.3v25.3M613.5 21.3v25.3M616.5 7.5v53.0M619.5 6.9v54.2M622.5 7.0v53.9M625.5 11.5v45.0M628.5 8.8v50.5M631.5 8.0v52.0M634.5 5.6v56.7M637.5 6.3v55.4M640.5 2.9v62.2M643.5 7.9v52.1M646.5 9.8v48.4M649.5 10.2v47.5M652.5 10.1v47.8M655.5 5.1v57.8M658.5 9.8v48.4M661.5 9.0v50.0M664.5 6.4v55.2M667.5 7.5v53.0M670.5 4.2v59.6M673.5 7.8v52.4M676.5 9.1v49.7M679.5 9.8v48.4M682.5 8.1v51.8M685.5 7.5v53.1M688.5 5.1v57.9M691.5 7.7v52.6M694.5 7.4v53.2M697.5 7.6v52.8M700.5 8.3v51.4M703.5 7.4v53.1M706.5 9.3v49.3M709.5 6.6v54.8M712.5 8.1v51.8M715.5 7.4v53.2M718.5 4.3v59.4M721.5 4.6v58.8M724.5 8.2v51.5M727.5 8.9v50.3M730.5 9.6v48.8M733.5 6.8v54.4M736.5 4.0v59.9M739.5 7.0v54.0M742.5 6.1v55.8M745.5 7.1v53.8M748.5 7.7v52.5M751.5 6.5v55.0M754.5 10.0v48.0M757.5 10.8v46.3M760.5 9.0v50.1M763.5 7.2v53.6M766.5 5.4v57.2M769.5 4.4v59.2M772.5 6.6v54.7M775.5 5.2v57.6M778.5 8.3v51.3M781.5 10.0v47.9M784.5 7.1v53.9M787.5 8.5v51.0M790.5 7.8v52.4M793.5 5.7v56.5M796.5 6.7v54.5M799.5 2.6v62.7M802.5 7.8v52.5M805.5 9.1v49.7M808.5 8.8v50.5M811.5 9.9v48.2M814.5 7.2v53.6M817.5 5.6v56.7M820.5 8.5v51.0M823.5 7.5v53.0M826.5 6.6v54.8M829.5 5.9v56.2M832.5 4.1v59.8M835.5 9.9v48.2M838.5 9.6v48.8M841.5 4.0v59.9M844.5 8.3v51.4M847.5 6.5v55.1M850.5 10.2v47.6M853.5 11.3v45.5M856.5 14.3v39.4M859.5 14.4v39.3M862.5 18.1v31.7M865.5 16.2v35.7M868.5 20.8v26.4M871.5 20.9v26.2M874.5 23.2v21.6M877.5 24.3v19.5M880.5 25.4v17.2M883.5 28.0v12.1M886.5 28.5v10.9M889.5 29.9v8.2M892.5 30.1v7.7M895.5 31.3v5.5M898.5 31.3v5.4"/><clipPath id="progress"><rect id="crop" x="0" y="0" width="0" height="68"/></clipPath></defs><use href="#wave" stroke="#b07898" stroke-width="2.4"/><use href="#wave" stroke="#ffe596" stroke-width="2.4" clip-path="url(#progress)"/></svg>
+<div id="pin"></div><input aria-label="Playback position" type="range" min="0" max="263.225806" step=".01" value="0" id="timeline"></div>
+<div class="timing"><time id="clock">0:00</time><time id="total">4:23</time></div>
+</section>
+<nav aria-label="Play a section">
+<button data-bar="0" aria-current="true"><time>0:00</time>Radio</button>
+<button data-bar="8"><time>0:15</time>Groove</button>
+<button data-bar="24"><time>0:46</time>Refrain</button>
+<button data-bar="58"><time>1:52</time>Disco</button>
+<button data-bar="74"><time>2:23</time>Underwater</button>
+<button data-bar="93"><time>3:00</time>Return</button>
+</nav>
+<div id="warning" role="alert" hidden><div id="issue"></div><div>Press Play to retry. If playback still fails, reload the page.</div></div>
+<section id="tr-roll" aria-labelledby="tr-heading">
+  <div class="tr-head">
+    <h2 id="tr-heading">Tracks</h2>
+    <div class="tr-pos">Bar <b id="tr-bar">001</b><span>Beat</span><b id="tr-beat">1</b>
+      <span class="tr-count" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </div>
+    <button id="open-synths" type="button" aria-controls="synth-editor" title="Shift-click any note to open its synth"><span>ƒ</span> Edit synths</button>
+    <div class="tr-zoom" role="group" aria-label="Visible bars">
+      <span>Bars</span>
+      <div>
+        <button type="button" aria-label="2 bars" data-bars="2" aria-pressed="false">2</button>
+        <button type="button" aria-label="4 bars" data-bars="4" aria-pressed="true">4</button>
+        <button type="button" aria-label="8 bars" data-bars="8" aria-pressed="false">8</button>
+      </div>
+    </div>
+  </div>
+  <div class="tr-board">
+    <div id="tr-rail">
+      <div id="tr-ruler"><svg width="13" height="12" viewBox="0 0 13 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M0 2h7m2 0h4M0 6h3m2 0h7M0 10h9"/></svg>8 lanes</div>
+    </div>
+    <div class="tr-pane">
+      <canvas id="tr-grid" tabindex="0" role="slider" aria-label="Seek in score. Use arrow keys for beats, Shift and arrows for bars. Shift-click a note to edit its synth." aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"></canvas>
+      <div id="tr-tip" aria-hidden="true" hidden></div>
+    </div>
+  </div>
+</section>
+
+<section class="rack">
+<div class="title"><h2>Live mix</h2><button id="reset">Reset mix</button></div>
+<div class="mix" id="faders"></div>
+</section>
+<div class="editors">
+<details id="editor">
+<summary>Strudel score <span class="small">Edit &amp; play</span></summary>
+<div class="tools">
+<button id="apply" class="run">Apply &amp; play</button><button id="save">Save score</button><button id="restore">Restore score</button><span id="report" role="status">Edit a pattern and press ⌘ / Ctrl + Enter to play it.</span></div>
+<textarea id="code" aria-label="Strudel source" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" wrap="off">@@SCORE@@</textarea>
+</details>
+<details id="synth-editor">
+  <summary>JavaScript synths <span id="sx-count" class="small">16 synths</span></summary>
+  <div class="sx-transport">
+    <button id="sx-play" type="button" aria-label="Play song">Play</button>
+    <time id="sx-time">0:00</time>
+    <span><i id="sx-lamp"></i>Selected synth</span>
+  </div>
+  <div class="sx-picker tools">
+    <label class="small" for="sx-voice">Synth</label>
+    <select id="sx-voice" aria-describedby="sx-hint"></select>
+    <button type="button" id="sx-hear"><svg width="10" height="11" viewBox="0 0 10 11" fill="currentColor" aria-hidden="true"><path d="M1 0 10 5.5 1 11Z"/></svg>Hear in song</button>
+  </div>
+  <p id="sx-hint"></p>
+  <div class="tools sx-actions">
+    <button type="button" class="run" id="sx-apply" aria-keyshortcuts="Meta+Enter Control+Enter" title="Apply synth (⌘ or Ctrl + Enter)">Apply synth</button>
+    <button type="button" id="sx-revert" title="Discard edits and return to the applied synth">Revert</button>
+    <button type="button" id="sx-reset" title="Load the original synth as a draft">Reset</button>
+    <span id="sx-state" aria-live="polite"></span>
+  </div>
+  <p id="sx-status" role="status"></p>
+  <div class="sx-text">
+    <div class="sx-gutter" aria-hidden="true"><pre id="sx-numbers"></pre></div>
+    <div class="sx-pane">
+      <div class="sx-colors" aria-hidden="true"><pre id="sx-highlight"></pre></div>
+      <textarea id="sx-code" aria-label="JavaScript synth source" aria-describedby="sx-keys" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" wrap="off"></textarea>
+    </div>
+  </div>
+  <p id="sx-note">The score overrides most parameter defaults. Try changing a number inside the synth function.</p>
+  <p id="sx-keys">⌘ / Ctrl + Enter to apply · Tab to indent · Esc then Tab to leave</p>
+  <div class="tools sx-bank">
+    <button type="button" id="sx-save" title="Download every applied synth as a JavaScript file">Save bank</button>
+    <button type="button" id="sx-load" title="Load a JavaScript file as drafts">Load bank</button>
+    <input id="sx-file" type="file" accept=".js,.mjs,text/javascript,application/javascript" hidden>
+    <span>Save applied synths · Load as drafts</span>
+  </div>
+  <p id="sx-import" role="status"></p>
+  <details class="sx-guide">
+    <summary>Writing a synth</summary>
+    <div>
+      <p>Start with a small change. In <code>stvoice</code>, try replacing <code>p.vibrato</code> with <code>(p.vibrato * .5)</code> to steady the long notes. Choose <b>Apply synth</b>, then <b>Hear in song</b> to jump to the sound. Changes affect the next notes.</p>
+      <p>Keep the synth name, control names and output buses. The score supplies values such as <code>p.freq</code> and <code>p.amp</code>, so try changing the expression that uses a control. Use <code>+ - * / % **</code> to combine signals, numbers and stereo arrays.</p>
+      <dl>
+        <dt>Sources</dt><dd><code>sin(hz, phase)</code>, <code>saw(hz)</code> and <code>noise()</code> generate audio. Try <code>sin(p.freq * 2) * 0.1</code> for a quiet octave.</dd>
+        <dt>Voice</dt><dd>The melody uses a wordless vocal synth. In <code>stvoice</code>, <code>p.vowel</code> and <code>p.end</code> shape each note from 0 (oo) through 2 (ah) to 4 (ee).</dd>
+        <dt>Shape</dt><dd><code>env([0, 1, 0], [.01, .3], -2, true)</code> rises over 10 ms and falls over 300 ms. The curve sets the slope. Keep one final envelope with <code>true</code> to release each note.</dd>
+        <dt>Filter</dt><dd><code>lp(x, hz)</code> cuts highs, <code>hp(x, hz)</code> cuts lows and <code>bp(x, hz, q)</code> isolates a band. Try <code>sat(x)</code> for warmth.</dd>
+        <dt>Space</dt><dd><code>pan(x, pos)</code> places a sound from −1 left to +1 right. <code>delay(x, seconds)</code> shifts it in time. Keep the existing <code>out(bus, signal)</code> routing to the mixer.</dd>
+      </dl>
+      <p><b>Revert</b> returns to the applied version. <b>Reset</b> loads the original as a draft. Save the bank to keep your applied changes before closing the page. Only apply code you trust. Updating the master fades it briefly and clears delay and reverb tails.</p>
+    </div>
+  </details>
+</details>
+
+</div>
+<footer><span>Interpretation of <a href="https://www.youtube.com/watch?v=FQlAEiCb8m0">Music Sounds Better With You</a> by Stardust</span>
+<span><a href="https://codeberg.org/uzu/strudel">Strudel 1.3</a> · <a href="https://github.com/samaaron/supersonic">SuperSonic 0.106</a></span>
+</footer>
+</main>
+@@SCRIPTS@@
+</body>
+</html>

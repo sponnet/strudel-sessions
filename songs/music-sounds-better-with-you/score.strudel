@@ -1,0 +1,85 @@
+// Music Sounds Better With You · Stardust
+// Video edit, 136 bars. All sounds come from the studio synths.
+setcpm(124 / 4)
+
+// The two high guitar strokes arrive just ahead of the offbeats.
+// Slightly different start times across the strings give each stroke a direction.
+const guitar = (tone, level) => stack(
+  note("~@19 a4@4 ~@5 a4@4").s("stpulse").shape(.93).gain(.19),
+  note("~@19 c5@4 ~@5 c5@4").late(.004).s("stpulse").gain(.109),
+  note("~@19 f4@3 ~@6 e4@4").late(.009).s("stpulse").gain(.083),
+  note("~@6 f4 ~@2 a4 ~@3 e4 a4 ~").s("stedge")
+    .velocity(".6 1 .37 1").pan(".36 .64").gain(.093)
+).lpf(tone).postgain(level)
+
+const wah = note("~@6 [f3,a3,c4]@4 ~ [a3,c4] ~@4")
+  .s("sthorn").attack(.016).room(.16).gain(.136)
+const bed = note("<[f3,a3,c4,e4] [f3,a3,c4,e4] [f3,a3,c4,d4] [e3,g3,bb3,c4]>")
+  .s("ststrings").attack(.084).release(.19).room(.26).gain(.089)
+const high = note("<[a4,c5] [g4,c5] [f4,a4] [e4,g4]>").slow(2)
+  .s("ststrings").attack(.33).release(.54).gain(.081)
+const bass = note(`<
+  [f1@3 e2 ~@2 f1@5 ~ f1@3 a1]
+  [f1@3 e2 ~@2 f2@5 ~ f1@3 c2]
+  [f1@3 e2 ~@2 f1@5 ~ f1@3 a1]
+  [f1@3 e2 ~@2 f2@4 ~ c2 f1@3 e1]
+>`).s("stsub").lpf(670).gain(.39)
+const deep = note("<f2 f2 f2 [f2 c2]>").s("streese")
+  .attack(.085).lpf(142).room(.06).gain(.192)
+
+const kick = note("g1*4").s("stkick").shape(.52).gain(.78)
+const clap = s("~ stclap ~ stclap").late(.004).room(.151).gain(.23)
+const hats = s("[~ sthat]*4").decay(.128).velocity(".84 1 .82 1").gain(.176)
+const shake = s("[~ sthat ~ sthat]*4").late(.008)
+  .decay(.034).velocity(".67 1").gain(.094)
+const fill = s("~@12 stroll ~ [stroll stroll] stroll").gain(.105)
+const air = s("stsigh").gain(.083)
+const lift = s("strise").slow(2).gain(.092)
+const impact = note("f1").s("sthit").gain(.155)
+const stop = s("~@3 stcut").gain(.36)
+
+// Wordless melody. Each cell gives a beat count, note, opening and closing
+// vowels (0 = oo, 2 = ah, 4 = ee), then a scoop in semitones.
+const phrase = (...cells) => {
+  const beats = cells.reduce((n,cell) => n + cell[0],0)
+  const line = cells.map(([len,pitch,v=2,end=v,bend=0]) =>
+    [len,pitch ? pure({s:'stvoice',note:pitch,vowel:v,end,bend,
+      air:.69,vibrato:.61,room:.25,gain:.353}) : silence])
+  return timeCat(...line,[8-beats,silence]).slow(2)
+}
+const call = phrase([.88,'e4',.3,.74,-2],[.13],[.78,'g4',2.4,3.8,-1.7],
+  [.48,'c4',2.7,3.7,1.5],[.86,'eb4',3.65,3.2,-1.6])
+const reply = phrase([.45,'g4',1.8,3,-2],[.5,'f4',3.9,3.2],
+  [.58,'eb4',1.3,1.9,-1],[1.14,'eb4',2.3,3.8,-.4],[.88],
+  [.47,'g4',.48,3.92,-1.2],[.48,'f4',3.4,3.7],[.86,'eb4',1.74,2.4,-1],
+  [.39,'eb4',2.9,3.4],[.45,'c4',1.45,2.6],[.81,'eb4',3.9,3.1,-.8])
+const hold = phrase([1.13,'e4',.38,.12,-1.4],[.43,'c4',.5,.1,1.3])
+const answer = phrase([.33],[.64,'f4',2.1,1.6,-2],[1.51,'eb4',1.94,3.1,-1],
+  [1.32],[.56,'f4',3.3,3.9,-1],[.54,'eb4',3,2.3],[.42,'g4',1.7,2.2,-1],
+  [.53,'eb4',1.7,2.6],[.49,'eb4',2.5,2.9],[.66,'c4',2.86,1.92,1],[.6,'eb4',2.2,1.4])
+const second = phrase([.44,'g4',1.93,3.6,-1.5],[.52,'f4',3.9,3.6],
+  [.58,'eb4',1.22,.72],[1.12,'e4',.45,.75,-2])
+const verse = opening => arrange([2,opening],[2,reply],[2,hold],[2,answer])
+const hook = arrange([8,verse(call)],[8,verse(second)])
+
+// Two breaks strip the loop back to the kick before it restarts.
+const radio = stack(guitar(1780,.61),wah.lpf(845),bed.lpf(770),clap.gain(.097))
+const floor = stack(kick,clap,hats,bass,bed.lpf(1540),wah.lpf(2110),guitar(4630,1))
+const disco = stack(floor,shake,high)
+const dry = kick.shape(.19).gain(.53)
+const underwater = stack(deep,bed.lpf(320).gain(.046),kick.shape(.03).gain(.19))
+const fade = arrange(...[.91,.78,.62,.47,.32,.19,.09,.028].map(level =>
+  [1,stack(floor,high).postgain(level)]))
+arrange(
+  [6,radio], [2,stack(radio,lift)],
+  [8,floor], [7,stack(floor,shake)], [1,stack(floor,fill)],
+  [16,stack(floor,hook)], [16,stack(disco,hook,arrange([15,silence],[1,stop]))],
+  [1,dry], [1,stack(dry,air)],
+  [16,stack(disco,arrange([1,impact],[14,silence],[1,stop]))],
+  [16,stack(underwater,hook,arrange([8,silence],[8,shake]))],
+  [1.5,dry], [.5,silence], [1,dry],
+  [16,stack(floor,hook,arrange([1,impact],[15,silence]))],
+  [16,stack(disco,hook)],
+  [11,stack(arrange([3,disco],[8,fade]),arrange(
+    [8,verse(call).postgain("<1 1 1 .84 .61 .5 .36 .24>")], [3,silence]))]
+)

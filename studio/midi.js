@@ -13,25 +13,40 @@ const liveStudio = (() => {
   const factors = Object.fromEntries(knobs.map(k => [k.control, 1]))
   // Session mode fills in these hooks.
   const session = {}
+  const clock = createClockSender(() => clockOutputs())
   let engine
   const startEngine = globalThis.makeSonic
   globalThis.makeSonic = async options => {
     const started = await startEngine(options)
     const { play, time, stop, dispose, replaceSynth } = started
+    const letGo = holdThroughPause(started)
+    let bar
     started.play = async (score, start) => {
       const mapped = mapEvents(score, factors)
+      // Launching another row in Session mode does not interrupt the beat.
+      const flowing = session.active && session.running
+      if (!flowing) clock.stop()
       const result = session.active ? await session.play({ ...mapped, source: score.events }, start, { play, time, engine: started }) : await play(mapped, start)
+      if (!flowing || score.bar !== bar) {
+        const grid = session.active ? session.grid() : { downbeat: score.pickup || 0, bar: score.bar }
+        const from = !session.active ? start : flowing ? time() : 0
+        clock.start({ context: started.audioContext, time, from, duration: session.active ? Infinity : score.duration, ...grid })
+      }
+      bar = score.bar
       // Include any knob turned while the engine was starting.
       started.set(900, factors)
       return result
     }
     started.time = () => session.running ? session.position() : time()
     started.stop = () => {
+      clock.stop()
       session.halt?.()
       return stop()
     }
     // The studio drops a failed engine and starts a new one on the next Play.
     started.dispose = () => {
+      letGo()
+      clock.stop()
       session.halt?.()
       return dispose()
     }
@@ -144,6 +159,7 @@ const liveStudio = (() => {
   }
   const connectButton = button('Connect MIDI', 'Use a MIDI controller with this studio')
   const learnButton = button('MIDI learn', 'Assign hardware knobs to controls on this page')
+  const clockButton = button('Clock out', 'Let other synths and drum machines follow the beat')
   const message = make('span')
   message.setAttribute('role', 'status')
   bar.append(message)
@@ -226,6 +242,7 @@ const liveStudio = (() => {
   }
   function listen() {
     for (const input of inputs()) input.onmidimessage = event => receive(input, event)
+    showClock()
     session.ports?.()
     showStatus()
   }
@@ -253,6 +270,7 @@ const liveStudio = (() => {
   }
   function disconnect() {
     session.dark?.()
+    clockOutputs().forEach(clock.release)
     setLearning(false)
     access.onstatechange = null
     for (const input of access.inputs.values()) input.onmidimessage = null
@@ -260,8 +278,76 @@ const liveStudio = (() => {
     connectButton.textContent = 'Connect MIDI'
     connectButton.setAttribute('aria-pressed', 'false')
     showStatus()
+    showClock()
   }
   connectButton.onclick = () => access ? disconnect() : connect()
+
+  // ---- MIDI clock --------------------------------------------------------
+  // The chosen outputs are saved by name and apply to every song.
+  const clockKey = 'strudel-sessions:clock'
+  const clockNames = new Set()
+  try {
+    const saved = JSON.parse(localStorage.getItem(clockKey)) || {}
+    for (const name of saved.outputs || []) clockNames.add(String(name))
+    clock.offset = clamp(Number(saved.offset) || 0, -200, 200)
+  } catch { /* Start without clock outputs. */ }
+  function saveClock() {
+    try { localStorage.setItem(clockKey, JSON.stringify({ outputs: [...clockNames], offset: clock.offset })) } catch { /* Keep for this visit. */ }
+  }
+  const nameOf = output => output.name || 'MIDI output'
+  const outputs = () => access?.outputs ? [...access.outputs.values()].filter(output => output.state !== 'disconnected') : []
+  const clockOutputs = () => outputs().filter(output => clockNames.has(nameOf(output)))
+
+  const clockPanel = make('div', 'kn-bar kn-clock')
+  clockPanel.hidden = true
+  const ports = make('div'), hint = make('span')
+  ports.setAttribute('role', 'group')
+  ports.setAttribute('aria-label', 'Send the clock to')
+  const delay = make('label', '', 'Delay'), delayInput = make('input')
+  delay.title = 'Send the clock later, or earlier with a negative number, until both play together'
+  delayInput.type = 'number'
+  delayInput.min = -200
+  delayInput.max = 200
+  delayInput.value = clock.offset
+  delayInput.onchange = () => {
+    clock.offset = delayInput.value = clamp(Math.round(Number(delayInput.value)) || 0, -200, 200)
+    saveClock()
+  }
+  delay.append(delayInput, 'ms')
+  clockPanel.append(ports, delay, hint)
+  bar.after(clockPanel)
+  function showClock() {
+    ports.replaceChildren(...outputs().map(output => {
+      const name = nameOf(output), port = make('button', '', name)
+      port.type = 'button'
+      port.setAttribute('aria-pressed', String(clockNames.has(name)))
+      port.onclick = () => {
+        if (clockNames.has(name)) {
+          clockOutputs().filter(other => nameOf(other) === name).forEach(clock.release)
+          clockNames.delete(name)
+        } else clockNames.add(name)
+        saveClock()
+        showClock()
+        ;[...ports.children].find(other => other.textContent === name)?.focus()
+      }
+      return port
+    }))
+    const active = clockOutputs()
+    clockButton.setAttribute('aria-pressed', String(active.length > 0))
+    hint.textContent = !outputs().length ? 'No MIDI output found. Plug in a synth or a MIDI interface.' :
+      !active.length ? 'Choose where to send the clock.' :
+      active.some(output => /\bTD-?3/i.test(output.name)) ?
+        'On the TD-3, hold BACK and WRITE/NEXT, then press 3 for USB and 7 for 24 pulses. Its pattern starts on the next bar.' :
+        'Set the synth to follow external MIDI clock. Its pattern starts on the next bar.'
+  }
+  clockButton.setAttribute('aria-expanded', 'false')
+  clockButton.onclick = async () => {
+    if (clockPanel.hidden && !await connect()) return
+    clockPanel.hidden = !clockPanel.hidden
+    clockButton.setAttribute('aria-expanded', String(!clockPanel.hidden))
+  }
+  showClock()
+  addEventListener('pagehide', () => clockOutputs().forEach(clock.release))
 
   // ---- MIDI learn --------------------------------------------------------
   function arm(target) {
@@ -310,8 +396,7 @@ const liveStudio = (() => {
   navigator.permissions?.query({ name: 'midi' })
     .then(permission => { if (permission.state === 'granted') connect() }).catch(() => {})
   return {
-    session, board, rack, bar, make, connect,
-    tracks: tracks.map(label => ({ name: label.firstChild.nodeValue, color: label.style.getPropertyValue('--tr-ink') })),
-    outputs: () => access?.outputs ? [...access.outputs.values()].filter(output => output.state !== 'disconnected') : []
+    session, board, rack, bar, make, connect, outputs,
+    tracks: tracks.map(label => ({ name: label.firstChild.nodeValue, color: label.style.getPropertyValue('--tr-ink') }))
   }
 })()

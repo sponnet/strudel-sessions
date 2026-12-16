@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="art" viewBox="0 0 460 400" fill="none" aria-hidden="true">
+<defs>
+ <radialGradient id="blue" cx=".28" cy=".24" r=".83"><stop stop-color="#fff5c3"/><stop offset=".26" stop-color="#96dcff"/><stop offset=".56" stop-color="#6369e7"/><stop offset=".85" stop-color="#201945"/><stop offset="1" stop-color="#cb93fb"/></radialGradient>
+ <path id="glint" d="M0 -34Q2 -2 23 0Q2 2 0 34Q-2 2 -23 0Q-2 -2 0 -34" fill="#fff1bc"/>
+</defs>
+<g transform="translate(230 200) rotate(-23)">
+<ellipse rx="223" ry="64" stroke="#f6c26a" stroke-width="2"/>
+<circle r="149" fill="url(#blue)"/>
+<g stroke="#121435" stroke-width="3" opacity=".8">
+<path d="M0 -149 A147.17 149 0 0 0 0 149"/>
+<path d="M-23.31 -147.17 q23.31 1.09 46.62 0"/>
+<path d="M0 -149 A141.71 149 0 0 0 0 149"/>
+<path d="M-46.04 -141.71 q46.04 4.24 92.09 0"/>
+<path d="M0 -149 A132.76 149 0 0 0 0 149"/>
+<path d="M-67.64 -132.76 q67.64 9.15 135.29 0"/>
+<path d="M0 -149 A120.54 149 0 0 0 0 149"/>
+<path d="M-87.58 -120.54 q87.58 15.34 175.16 0"/>
+<path d="M0 -149 A105.36 149 0 0 0 0 149"/>
+<path d="M-105.36 -105.36 q105.36 22.20 210.72 0"/>
+<path d="M0 -149 A87.58 149 0 0 0 0 149"/>
+<path d="M-120.54 -87.58 q120.54 29.06 241.09 0"/>
+<path d="M0 -149 A67.64 149 0 0 0 0 149"/>
+<path d="M-132.76 -67.64 q132.76 35.25 265.52 0"/>
+<path d="M0 -149 A46.04 149 0 0 0 0 149"/>
+<path d="M-141.71 -46.04 q141.71 40.16 283.41 0"/>
+<path d="M0 -149 A23.31 149 0 0 0 0 149"/>
+<path d="M-147.17 -23.31 q147.17 43.32 294.33 0"/>
+<path d="M0 -149V149"/>
+<path d="M-149.00 0.00 q149.00 44.40 298.00 0"/>
+<path d="M0 -149 A23.31 149 0 0 1 0 149"/>
+<path d="M-147.17 23.31 q147.17 43.32 294.33 0"/>
+<path d="M0 -149 A46.04 149 0 0 1 0 149"/>
+<path d="M-141.71 46.04 q141.71 40.16 283.41 0"/>
+<path d="M0 -149 A67.64 149 0 0 1 0 149"/>
+<path d="M-132.76 67.64 q132.76 35.25 265.52 0"/>
+<path d="M0 -149 A87.58 149 0 0 1 0 149"/>
+<path d="M-120.54 87.58 q120.54 29.06 241.09 0"/>
+<path d="M0 -149 A105.36 149 0 0 1 0 149"/>
+<path d="M-105.36 105.36 q105.36 22.20 210.72 0"/>
+<path d="M0 -149 A120.54 149 0 0 1 0 149"/>
+<path d="M-87.58 120.54 q87.58 15.34 175.16 0"/>
+<path d="M0 -149 A132.76 149 0 0 1 0 149"/>
+<path d="M-67.64 132.76 q67.64 9.15 135.29 0"/>
+<path d="M0 -149 A141.71 149 0 0 1 0 149"/>
+<path d="M-46.04 141.71 q46.04 4.24 92.09 0"/>
+<path d="M0 -149 A147.17 149 0 0 1 0 149"/>
+<path d="M-23.31 147.17 q23.31 1.09 46.62 0"/>
+</g>
+<path d="M-223 0a223 64 0 0 0 446 0" stroke="#ffdc81" stroke-width="5"/>
+<path d="M-208 18a208 58 0 0 0 416 0" stroke="#fff1bc" stroke-width="1.5"/>
+</g>
+<use href="#glint" transform="translate(161 104) scale(1.6)"/>
+<use href="#glint" transform="translate(304 274)"/>
+<use href="#glint" transform="translate(374 66) scale(.66)"/>
+<use href="#glint" transform="translate(86 322) scale(.64)"/>
+</svg>

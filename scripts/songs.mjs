@@ -5,5 +5,6 @@ export const songs = {
   'the-arrival': 'the-arrival-supersonic',
   'bleed-the-303': 'bleed-the-303',
   'feeling-good': null,
-  'sanyacid': null
+  'sanyacid': null,
+  'music-sounds-better-with-you': null
 }

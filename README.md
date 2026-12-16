@@ -1,5 +1,7 @@
 # Strudel × SuperSonic · Live sessions
 
+[Een eigen nummer toevoegen met yt-dlp en Codex (Nederlands)](NUMMER-TOEVOEGEN.md)
+
 Play the arrangements live in the browser, or open a cover to edit the score and synths while the music plays. Each studio has a scrolling track view and controls for saving your edits.
 
 | Track | Original artist | Studio |
@@ -10,12 +12,15 @@ Play the arrangements live in the browser, or open a cover to edit the score and
 | Bleed the 303 | Akona & Nick Slater | `/bleed-the-303/` |
 | Feeling Good | Hypaton & David Guetta | `/feeling-good/` |
 | Sanyacid | Cosmosis | `/sanyacid/` |
+| Music Sounds Better With You | Stardust | `/music-sounds-better-with-you/` |
 
 For the Moderat bass, jump to **Drop** and adjust **Bass reverb**. The reverb carries across notes and briefly ducks under the kick.
 
 In Feeling Good, the lead is a wordless synthesized baritone. Edit **fgvoice** to change its vowels, breath and vibrato. Jump to **Build 2** to hear the pulse continue through the impact halfway to the second drop.
 
 In Sanyacid, jump to **Spiral** and turn the **Lead** cutoff while the hook plays. Two staggered echoes fill the gaps between notes. **Voices** pairs a rising whistle with a wordless synth interpretation of the spoken interlude.
+
+In Music Sounds Better With You, jump to **Disco** and turn the Guitar cutoff to hear the muted and open strokes. **Underwater** isolates the wordless lead over filtered bass.
 
 ## Run locally
 
@@ -39,11 +44,38 @@ Each track has knobs for its synths, such as cutoff, resonance, decay and accent
 
 Repeat steps 2 and 3 for more controls, then press Escape. One hardware knob can drive several controls: assign it to each of them. To remove one assignment, select the control in MIDI learn and press Delete. The browser saves assignments per song. The controller must send absolute control change (CC) messages.
 
+## Sync other synths
+
+The studio can send MIDI clock, so synths and drum machines play along at the same tempo. Choose **Clock out**, then choose one or more MIDI outputs. The browser remembers them for every song.
+
+Set the synth to follow external MIDI clock. When you press Play, its pattern starts on the next bar. It stops when you pause and starts again on the first bar after you resume. Jumping to another place in the song also restarts the pattern on a bar. Launching clips in Session mode does not interrupt it. If the synth sounds early or late, change **Delay**. A negative number sends the clock earlier.
+
+### Example: a Behringer TD-3 as the 303
+
+In this example the TD-3 plays the bass line of Bleed the 303 and the studio plays everything else.
+
+1. Connect the TD-3 over USB. Hold **BACK** and **WRITE/NEXT**, then press selector **3** for USB clock and **7** for 24 pulses per quarter note. Use selector **2** instead of 3 if you connect the MIDI IN socket to an audio interface.
+2. Program this pattern of 16 steps on the TD-3. It has the notes of bar 21, with the strongest accents and the longest notes as slides. **Up** means one octave higher.
+
+   | Step | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 |
+   | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+   | Note | G | G | G | G | G | G | G | G | G | G# | G# | G | G | G | G | G# |
+   | Octave |   |   | up |   |   |   |   |   |   | up |   |   |   |   | up |   |
+   | Accent |   |   |   | ● |   | ● |   |   |   |   | ● |   | ● |   | ● |   |
+   | Slide |   |   |   | ● |   | ● |   |   |   | ● | ● |   |   | ● |   |   |
+
+3. Open `/bleed-the-303/`, choose **Clock out** and select the TD-3.
+4. Choose **Session** and click the clips of bar 21 in the **Bass**, **Kick** and **Drums** tracks. Leave the **303** track empty. The TD-3 starts on the first bar. If it does not, press its **START/STOP** button once and play the clips again.
+
+To return the TD-3 to its own tempo, repeat step 1 with selector **1**.
+
 ## Launch clips in Session mode
 
 Choose **Session** to play the song as looping clips. Each column is a track and each row is a bar. Click a clip to loop it until you start another clip in that track. Section names are beside the bar numbers. Click a name to scroll to the start of that section. The thin strip above the track names shows when changes happen: a waiting clip starts, or a track stops, when the strip is full. A playing clip is solid, with a moving line that shows how far it is. A waiting clip flashes. Click a bar number to launch the whole row, or an empty slot to stop that track. **Bars per clip** makes longer loops. The strip then covers the same number of bars, so clips of 4 bars start every 4 bars and stay together. If nothing is playing, a clip starts on the next bar. Choose **Session** again to continue the song from the last clip.
 
 Double-click a clip to launch it as a one-shot. It starts when the strip is full, plays once and then its track is silent. The other tracks keep playing. A one-shot shows **1×** on the page. On an APC, tap the pad twice within 0.4 seconds.
+
+Choose **Bars per clip** and click **Export MIDI** to download a ZIP containing one MIDI file per unique pattern in each track. Filenames include the first bar where the pattern appears. Alt-click (Option-click on Mac) a clip to save just that file. Files preserve tempo, loop length, note timing and velocity. Drum hits use General MIDI channel 10. Unpitched effects use middle C. Synth patches and automation stay in the studio.
 
 With an Akai APC mini mk2 or APC Key 25 mk2 connected, the pads follow the page:
 

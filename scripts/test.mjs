@@ -1,3 +1,4 @@
+import './test-clip-export.mjs'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
@@ -40,7 +41,7 @@ async function checkStudio(slug) {
   check(online.includes('id="voice-bank">' + synths + '</script>'), 'synth bank differs from source')
   check(online.includes('id="patch-compiler">' + compiler + '</script>'), 'compiler must be inline')
   check(online.includes(song('studio.js')), 'missing studio controls')
-  check(['midi', 'clips', 'session'].every(name => online.includes(read('studio/' + name + '.js'))), 'missing MIDI or session controls')
+  check(['sync', 'midi', 'clips', 'clip-export', 'session'].every(name => online.includes(read('studio/' + name + '.js'))), 'missing MIDI or session controls')
   check(online.includes(read('vendor/' + files.bank)), 'missing synth bank loader')
 
   // Compile every synth, including any optional voices for older scores.
@@ -134,6 +135,17 @@ async function checkStudio(slug) {
 
   await testSession(slug, compiled, duration, notes)
   console.log(slug + ' · ' + Object.keys(voices).length + ' synths · ' + notes.length + ' events')
+}
+
+// MIDI clock: 96 even pulses for each bar, starting on the next downbeat.
+const createPulses = Function(read('studio/sync.js') + '\nreturn createPulses')()
+for (const [from, start] of [[0, .5], [.5, .5], [-2, -1.5], [.6, 2.5], [4.4999, 4.5], [6.5, 6.5]]) {
+  const pulses = createPulses(from, .5, 2)
+  const sent = [...pulses.until(start + 1), ...pulses.until(start + 1), ...pulses.until(start + 3.999)]
+  assert.equal(pulses.start, start, 'MIDI clock starts off the bar')
+  assert.equal(sent.length, 192, 'MIDI clock loses or repeats pulses')
+  assert(sent.every(({ at }, i) => Math.abs(at - start - i * 2 / 96) < 1e-9), 'uneven MIDI clock')
+  assert.deepEqual(sent.flatMap((pulse, i) => pulse.downbeat ? [i] : []), [0, 96])
 }
 
 const files = readdirSync('dist', { recursive: true })

@@ -64,7 +64,7 @@ function buildSong(slug) {
     '<script>' + bank + '</script>',
     '<script type="application/json" id="trackPreview">' + preview + '</script>',
     '<script>' + studio + '</script>',
-    '<script>' + ['midi', 'clips', 'session'].map(name => read('studio/' + name + '.js')).join('\n') + '</script>'
+    '<script>' + ['sync', 'midi', 'clips', 'clip-export', 'session'].map(name => read('studio/' + name + '.js')).join('\n') + '</script>'
   ].join('\n')
   const values = { ART: art, BACK: back, SCORE: score, STYLE: theme, SCRIPTS: scripts }
   const html = template.replace(/@@([A-Z]+)@@/g, (_, key) => {

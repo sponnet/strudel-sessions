@@ -17,6 +17,10 @@
 .kn-bar button:disabled{opacity:.4;cursor:default}
 .kn-bar button[aria-pressed=true]{border-color:var(--acid);color:var(--acid)}
 .kn-bar span{flex:1 1 210px;min-width:0;font-size:13px;line-height:1.4;color:var(--soft)}
+.kn-clock[hidden]{display:none}
+.kn-clock div{display:flex;flex-wrap:wrap;gap:8px}
+.kn-clock label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--soft)}
+.kn-clock input{width:64px;padding:5px 6px;border:1px solid #ffffff3d;border-radius:8px;background:none;color:#e8e0d8;font:13px/1.4 var(--mono)}
 .kn-learning .kn,.kn-learning .fader{cursor:pointer;outline:1px dashed #ffffff57;outline-offset:-2px}
 .kn-learning .fader{outline-offset:5px;border-radius:2px}
 .kn-learning .fader input{pointer-events:none}
