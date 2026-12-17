@@ -1,58 +1,12 @@
-synth('stvoice', { amp: .35, freq: 174.61, dur: .65, pan: 0, send: .28, bend: 0, vowel: 2, end: 1.65, air: 1, vibrato: 1 }, p => {
-  // Articulation responds to the strength, length and vowel of each syllable.
-  const t = max(.055, p.dur)
-  const belt = min(1, max(0, (p.amp - .24) * 4.7))
-  const long = min(1, max(0, (t - .2) * 1.45))
-  const glide = min(t * .58, .086 + .016 * abs(p.bend))
-  const burst = env([.11, 1, .48, 0], [.027, .049, .09], [0, -1.6, 0])
-  const swell = env([.37, .82, .51, 1, .63, .18], [.09*t, .23*t, .32*t, .23*t, .13*t], [-1, 0, 0, 0, 1])
-  const attack = min(.029 + .019*p.air, t * .32)
-  const power = env([0,.6,1.05,.82,1.17,.77,.41,0],
-    [attack*.42, attack*.58, t*.23, t*.31, t*.29, t*.17, min(.12,.046+t*.21)],
-    [-.4,-1,0,1,-1.2,0,-1.6], true)
-  // Portamento and a transient catch give way to a swelling, irregular vibrato.
-  const start = 2 ** (p.bend / 12)
-  const scoop = env([start*(.972-.018*p.air), start, 1.023, .996, 1], [.022, glide, .073, .12], [0,-1,-.4,0])
-  const fall = env([1,1,1.008,.946], [.52*t, .27*t, .27*t], [0,1,2])
-  const rate = 4.27 + 1.39 * swell + .51 * sin(.93, p.air*4)
-  const flutter = sin(rate, 1.64 + p.freq * .028)
-  const vibrato = env([.002,.003,.016,.013], [.09,.29,.41], [0,1,0]) * p.vibrato
-  const jitter = lp(noise(), 92)
-  const pitch = p.freq * scoop * fall * (1 + vibrato*flutter + .0054*sin(1.71) + (.053 + burst*.093)*jitter)
-  const air = hp(noise(), 890)
-  const breath = p.air * env([.37, .84, .07, .115, .36, 0], [.017, min(.07,t*.31), .04, max(0,t-.192), .09], [0,-2,0,2,0])
-  // A pair of uneven vocal folds adds a gravelly undertone to strong attacks.
-  const cycle = sin(pitch, .32*sin(1.79))
-  const fold = max(0, cycle)
-  const glottis = fold * fold * (.92 - .76 * sin(pitch,1.571))
-  const fry = sin(pitch * (.503 + jitter * .082), .91 + .45*sin(6.7))
-  const grain = .058 + .31*burst + .12*swell*belt + .046*long
-  const glottal = env([.11,.94,.98,.56], [attack, .74*t, .26*t], [-.5,0,1])
-  const throat = sin(pitch*.499,1.09) * grain * .32
-  const edge = hp(saw(pitch), 611) * (.16 + swell*.154 + belt*.092)
-  const rasp = sin(pitch*1.022, .67 + fry*.47 + .63*lp(noise(),450)) * (.062 + grain*.14)
-  const raw = (glottis*.79 + edge + throat + rasp) * (1 + fry*grain + .92*lp(noise(),250)) * glottal
-  const source = lp(hp(raw,245) + breath*air*(.68 + cycle*.57), 6580)
-  // Move the jaw first and roll into the next vowel late on held notes.
-  const morph = env([0, .08, .73, 1], [t*.41, t*.38, t*.21], [0,1.3,-1.6])
-  const v = min(4,max(0,p.vowel + (p.end-p.vowel)*morph + .22*sin(1.87,p.air*4 + p.freq*.025) - .18*burst))
-  const shape = (a,b,c,d,e) =>
-    a + (b-a)*min(v,1) + (c-b)*min(1,max(0,v-1)) + (d-c)*min(1,max(0,v-2)) + (e-d)*max(0,v-3)
-  const jaw = env([.64,1.07,.94,.99,.86], [attack*1.72,.23*t,.46*t,.3*t], [-.4,0,0,0]) + swell*.046
-  const one = max(p.freq*1.02,shape(329,456,707,501,306)*(jaw+jitter*.17))
-  const two = shape(747,846,1140,1780,2140)*(.83 + .17*jaw)
-  const three = shape(2260,2370,2470,2460,2860)
-  const tract = bp(source,one,.148)*2.63 + bp(source,two,.091)*3.94 + bp(source,three,.105)*3.27
-  const ring = hp(bp(source,3260,.19)*1.62 + bp(source,4020,.215)*.89,2170)
-  const chest = sin(pitch, .29 + .31*sin(pitch,1.23))*.436 + sin(pitch*2,1.31)*.12 + throat + rasp*.42
-  const voice = chest*glottal + tract*1.31 + ring*(.62 + .28*belt)
-  const transient = hp(air,2980) * env([0,.41,0], [.013,min(t*.47,.104)], [0,-1.4])
-  const sibilance = p.air*transient*.38 + .092*air*breath
-  const x = sat((voice+sibilance) * (1.28 + .51*belt))*.486
-  const y = leakDC(x,.998) * p.amp * power * (1 + flutter*.079 + jitter*.31)
-  const vocal = pan(y,p.pan)
-  out(22,vocal)
-  out(14,vocal*p.send*(.81 + .31*long))
+synth('stdust', { amp:.05, dur:1.935, cut:5400 }, p => {
+  // Short overlapping fades keep the groove noise continuous at bar lines.
+  const a=env([0,1,1,0],[.018,max(.001,p.dur-.018),.018],0,true)
+  const grain=noise()
+  const ticks=max(0,abs(grain)-.99962)*2600*grain
+  const pops=bp(ticks,1740,.71)*5 + bp(ticks,630,.53)*3
+  const surface=hp([noise(),noise()]*.035+grain*.048,340)
+  const flutter=1+.13*sin(.555)
+  out(8,lp(surface*flutter+pops+ticks,p.cut)*a*p.amp)
 })
 
 synth('ststrings', { amp: .097, freq: 311, dur: 3.81, atk: .38, rel: 1.15, width: 1, send: .53, cut: 2950 }, p => {
@@ -86,15 +40,18 @@ synth('sthorn', { amp:.16, freq:174.61, dur:.39, atk:.018, cut:2120, send:.24 },
 
 synth('stpulse', { amp:.21, freq:440, dur:.18, cut:4200, send:.13, bite:.7 }, p => {
   // A picked string starts sharp. The bridge pickup emphasizes partials 2 and 5.
-  const t=max(.05,p.dur)
-  const f=p.freq*env([1.028,1.003,1],[.012,t],-2)
+  const t=max(.03,p.dur)
+  const grit=max(0,p.bite-.93)
+  const f=p.freq*env([1.028+.057*grit,1.003,1],[.018,t],-2)
   const pick=env([1,.43,0],[.019,.14],-2)
-  const a=env([0,1,.77,.57,0],[.002,.027,t-.029,.028],[-1,-2,-1,-3],true)
+  const a=env([0,1,.77,.57,0],[.002,.027,t-.029,min(.028,t*.15)],[-1,-2,-1,-3],true)
   const string=sin(f,.29+sin(f*2.002)*(.46+pick*p.bite))+.66*sin(f*2.001,.82)
   const bridge=sin(f*4.008,.3)*.43+sin(f*5.012,1.3)*(.26+.52*pick)
-  const amp=sat((string*.78+bridge)*1.85)
+  const rasp=hp(noise(),2350)*pick*grit*.88
+  const amp=sat((string*.78+bridge+rasp)*(1.85+1.6*grit))
   const cab=rlpf(amp,min(13700,p.cut*(.65+.65*pick)),.62)
-  const x=pan((cab*.69+bp(cab,1890,.43)*.84)*a*p.amp)
+  const stroke=1-grit*.61*(1-pick)
+  const x=pan((cab*.69+bp(cab,1890,.43)*.84)*stroke*a*p.amp)
   out(12,x)
   out(32,x*p.send)
 })
@@ -115,13 +72,13 @@ synth('stkick', { amp:.76, freq:43.65, bite:1 }, p => {
   const f=pitch*(p.freq/43.65)
   const punch=env([0,1,.97,.86,.54,0],[.0006,.02,.062,.047,.061],[-1,0,-1,-.4,-1.53],true)
   const weight=env([1,.46,0],[.028,.105],-1)
-  const shell=sin(f,.26) + (.16+.32*weight)*sin(2*f,.54) + .29*weight*sin(3*f,1.8)
-  const cone=sat(shell*(1.68+weight*1.23))
+  const shell=sin(f,.26) + (.095+.19*weight)*sin(2*f,.54) + .16*weight*sin(3*f,1.8)
+  const cone=shell*.88
   const crack=env([0,1,.41,0],[.00022,.003,.022],[0,-1,-3])
   const knock=sin(env([2040,415,180],[.0016,.021],-2),.2)*.94 + hp(noise(),2860)*.61
   const skin=env([1,.21,0],[.012,.077],-1.6)
   const head=lp(crack*knock+hp(noise(),2860)*skin*.46,10700)*p.bite + bp(cone,1580,.93)*weight*.74
-  out(18,pan(p.amp*(punch*cone*.471+sat(head*1.51)*.515)))
+  out(18,pan(p.amp*(punch*cone*.471+head*1.12*.515)))
   // Clear a hole for the strike, then get out of the way of the second sixteenth.
   out(16,env([1,1,.48,.12,0],[.064,.059,.039,.028],[0,1.1,-.26,-1]))
 })
@@ -134,7 +91,7 @@ synth('stsub', { amp:.35, freq:43.65, dur:.47, cut:730 }, p => {
   const pluck=env([1,.42,.09],[.049,t],-2)
   const body=sin(f,.13)+sin(f*2,.4)*.52+sin(f*3,1.3)*.21
   const neck=lp(saw(f)*.51+sin(f*4)*.27,115+p.cut*pluck)
-  out(10,pan(sat(body+neck)*a*p.amp*.87))
+  out(10,pan((body+neck)*a*p.amp*.69))
 })
 
 synth('streese', { amp:.26, freq:77.78, dur:1.88, atk:.09, cut:612, send:.17 }, p => {
@@ -144,7 +101,7 @@ synth('streese', { amp:.26, freq:77.78, dur:1.88, atk:.09, cut:612, send:.17 }, 
   const air=[saw(f*1.013)+saw(f*2.018),saw(f*.983)+saw(f*1.977)]
   const tone=sin(f)+.34*sin(f*.5,.34)+.33*sin(f*2,1.95)
   const arc=env([.37,.68,1,.46],[p.dur*.65,p.dur*.35,.217],[1,1,-1])
-  const pad=sat(pan(tone)+hp(air,115)*(.44+.25*arc))
+  const pad=pan(tone)+hp(air,115)*(.34+.19*arc)
   const x=lp(pad,p.cut*(.63+.59*arc))*p.amp*a*.492
   out(10,x)
   out(36,x*p.send)
@@ -227,8 +184,8 @@ synth('stcut', { amp:1, dur:.78 }, p => {
   out(24,close)
 })
 
-synth('ar_mix', { kick:1, bass:1, voice:1, lead:1, strings:1, duck:.88, space:1, level:.95, beat:.48387 }, p => {
-  const lead=smoother(p.lead), voice=smoother(p.voice)
+synth('ar_mix', { kick:1, bass:1, lead:1, strings:1, duck:.88, space:1, level:.95, beat:.48387 }, p => {
+  const lead=smoother(p.lead)
   const bass=smoother(p.bass), strings=smoother(p.strings)
   const gate=1-input(24,1)
   const pump=input(16,1)*smoother(p.duck)
@@ -237,7 +194,7 @@ synth('ar_mix', { kick:1, bass:1, voice:1, lead:1, strings:1, duck:.88, space:1,
   const line=riff*.9 + hp(sat((riff+bite*.87)*5.4),749)*.038
   const side=hp(delay(line[1],.0078)-delay(line[0],.0121),243)*.29
   const front=line+[side,-side]*1.27
-  const room=hp(input(14)*voice+input(30)*strings+input(36)*bass,211)
+  const room=hp(input(30)*strings+input(36)*bass,211)
   const plates=hp(input(32)*lead+input(34),371)
   const early=comb([room[1],room[0]],.9,[p.beat*.75,p.beat],2.23)
   const veil=reverb([delay(room[0],.037),delay(room[1],.051)] + lp(early,3750)*.33,1,.928,.42)
@@ -246,12 +203,12 @@ synth('ar_mix', { kick:1, bass:1, voice:1, lead:1, strings:1, duck:.88, space:1,
   const scatter=lp(hp(echoes,453),5900)
   const steel=reverb(plates+scatter*.57,1,.78,.39)
   const fx=hp(veil,196)*1.54+lp(hp(early,324),3910)*.285+hp(steel,391)*1.57+scatter*.53
-  const mix=input(22)*voice + input(20)*strings*(1-pump*.45) + front*max(0,1-pump*1.015) + input(26)
+  const mix=input(20)*strings*(1-pump*.45) + front*max(0,1-pump*1.015) + input(26)
   const bed=(mix+fx*smoother(p.space)*(1-pump*.66))*gate
   const sum=leakDC(input(18)*smoother(p.kick)+input(8)+input(10)*bass*(1-pump*.77)+bed,.9987)
   const detector=max(abs(sum[0]),abs(sum[1]))
   const glue=compander(sum,detector,.41,1,.43,.009,.067)
-  // Soften the highest overtones of the drive before the lookahead limiter.
-  const master=lp(sat(glue*1.79),15400)*smoother(p.level)
+  // Keep the low end linear and leave peak protection to the limiter.
+  const master=lp(glue*1.42,15400)*smoother(p.level)
   out(0,limiter(master,.835,.003))
 })

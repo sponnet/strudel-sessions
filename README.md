@@ -20,7 +20,7 @@ In Feeling Good, the lead is a wordless synthesized baritone. Edit **fgvoice** t
 
 In Sanyacid, jump to **Spiral** and turn the **Lead** cutoff while the hook plays. Two staggered echoes fill the gaps between notes. **Voices** pairs a rising whistle with a wordless synth interpretation of the spoken interlude.
 
-In Music Sounds Better With You, jump to **Disco** and turn the Guitar cutoff to hear the muted and open strokes. **Underwater** isolates the wordless lead over filtered bass.
+In Music Sounds Better With You, jump to **Disco** and turn the Guitar cutoff to hear the muted and open strokes. Listen for the **Dust** track behind the kicks at 1:48. **Underwater** strips the groove back to filtered bass, strings and a soft kick.
 
 ## Run locally
 

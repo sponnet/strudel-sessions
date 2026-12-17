@@ -194,3 +194,4 @@ footer a{text-decoration-color:#9e7b90;text-underline-offset:3px}
 #synth-editor #sx-note{font-size:12px;line-height:1.55;color:#dfbed3;margin-top:10px}
 
 @media(max-width:535px){header h1{font-size:9.6vw}}
+@media(max-width:535px){header .byline{font-size:clamp(10px,3vw,13px);gap:1.6vw}}

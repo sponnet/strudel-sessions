@@ -7,8 +7,8 @@ import * as tonal from '@strudel/tonal'
 import * as language from '@strudel/transpiler'
 
 const ready = core.evalScope(core,notation,tonal,language)
-const names = new Set('stvoice ststrings sthorn stsub streese stpulse stedge stkick stclap sthat stroll strise stsigh sthit stcut'.split(' '))
-export const defaults = {kick:1,bass:1,lead:1,voice:1,strings:1,duck:.88,space:1,level:.95}
+const names = new Set('stdust ststrings sthorn stsub streese stpulse stedge stkick stclap sthat stroll strise stsigh sthit stcut'.split(' '))
+export const defaults = {kick:1,bass:1,lead:1,strings:1,duck:.88,space:1,level:.95}
 const bound = (x,lo,hi) => Math.min(hi, Math.max(x,lo))
 const seconds = t => Math.round(t*1e6)/1e6
 const controls = {
@@ -41,7 +41,7 @@ export async function makeScore(code,params=defaults){
       if(!amp) continue
       const length = bound(h.duration*bar,.015,25)
       const p={amp}
-      if(v.note!==undefined)p.freq=bound(core.midiToFreq(core.noteToMidi(v.note)),24,9000)
+      if(v.note!==undefined)p.freq=bound(core.midiToFreq(core.noteToMidi(v.note)) * 2 ** ((v.cents ?? 0) / 1200),24,9000)
       if(!shots[name])p.dur=length
       for(const field of Object.keys(v)){
         if(!Object.hasOwn(controls,field))continue
@@ -59,22 +59,18 @@ export async function makeScore(code,params=defaults){
   return {events,lengths,setupCount:2,pickup,duration:seconds(136*bar),bar}
 }
 
-// Recover the sustained instruments across a seek, including vowel position.
+// Recover the sustained instruments across a seek, including the surface noise.
 export function forPlayback(score,start){
   if(start<=0) return score
   const {events,lengths,setupCount}=score,held=[]
   for(let i=setupCount;i<events.length && events[i][0]<start-1e-6;i++){
     const row=events[i],name=row[2]
-    if(!['ststrings','stvoice','sthorn','streese'].includes(name))continue
+    if(!['ststrings','stdust','sthorn','streese'].includes(name))continue
     const age=start-row[0], left=lengths[i]-age
     if(left<.045)continue
     const p={}
     for(let k=6;k<row.length;k+=2)p[row[k]]=row[k+1]
-    if(name==='stvoice') {
-      p.air=.18
-      p.bend=0
-      p.vowel=(p.vowel??2)+((p.end??1.65)-(p.vowel??2))*age/lengths[i]
-    }else p.atk=.055
+    if(name!=='stdust') p.atk=.018
     p.dur=left
     held.push([0,...row.slice(1,6),...Object.entries(p).flat()])
   }

@@ -7,13 +7,13 @@ function createTrackRoll(onSeek,onEdit){
   const dots=root.querySelectorAll('.tr-count i'), zooms=root.querySelectorAll('[data-bars]');
   const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
   const names={
-    stvoice:'Vocal melody',ststrings:'Strings',sthorn:'Wah',stpulse:'Guitar chop',stedge:'Pick noise',
+    ststrings:'Strings',sthorn:'Wah',stpulse:'Guitar chop',stedge:'Pick noise',
     stsub:'Pulsing sub',streese:'Filtered bass',stkick:'Kick',stclap:'Clap',sthat:'Hat',stroll:'Snare',
-    strise:'Riser',stsigh:'Reverse swell',sthit:'Impact',stcut:'Drop mute'
+    strise:'Riser',stsigh:'Reverse swell',sthit:'Impact',stcut:'Drop mute',stdust:'Record dust'
   };
   const tracks=[
-    ['Voice','#ff91b9'],['Strings','#baafff'],['Wah','#ffb26a'],['Guitar','#fff097'],
-    ['Bass','#6ce3ce'],['Kick','#ff775e'],['Drums','#8adaff'],['FX','#d693ef']
+    ['Strings','#baafff'],['Wah','#ffb26a'],['Guitar','#fff097'],
+    ['Bass','#6ce3ce'],['Kick','#ff775e'],['Drums','#8adaff'],['FX','#d693ef'],['Dust','#d8cdb5']
   ].map(([name,color])=>{
     const row=document.createElement('div');
     row.className='tr-label';
@@ -27,9 +27,9 @@ function createTrackRoll(onSeek,onEdit){
   let w=0,h=0,top=0,rh=0,scale=0,head=0,dpr=1,left=0,mouse=null;
   let fade,glow,tipW=0,tipH=0,hovered=null;
   const noteNames=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
-  const lanes={stvoice:0,ststrings:1,sthorn:2,stpulse:3,stedge:3,stsub:4,streese:4,
-    stkick:5,stclap:6,sthat:6,stroll:6,strise:7,stsigh:7,sthit:7,stcut:7};
-  function lane(key){return lanes[key]??7}
+  const lanes={ststrings:0,sthorn:1,stpulse:2,stedge:2,stsub:3,streese:3,
+    stkick:4,stclap:5,sthat:5,stroll:5,strise:6,stsigh:6,sthit:6,stcut:6,stdust:7};
+  function lane(key){return lanes[key]??6}
   function load(score){
     bar=Number(score.bar)>0?Number(score.bar):240/124;
     pickup=Math.max(0,Number(score.pickup)||0);
@@ -66,10 +66,10 @@ function createTrackRoll(onSeek,onEdit){
         n.bound=bound=Math.max(bound,n.end);
         n.power=Math.sqrt(n.amp/tr.max);
         n.y=.5;
-        if(i<5&&n.pitch!==null)n.y=.5-(n.pitch-middle)/span;
-        if(i===3)n.y=n.key==='stedge'?n.y*.38:n.y*.38+.62;
-        if(i===6)n.y=({sthat:.12,stclap:.52,stroll:.9})[n.key]??.5;
-        if(i===7)n.y=({strise:.05,stsigh:.35,stcut:.65,sthit:.95})[n.key]??.5;
+        if(i<4&&n.pitch!==null)n.y=.5-(n.pitch-middle)/span;
+        if(i===2)n.y=n.key==='stedge'?n.y*.38:n.y*.38+.62;
+        if(i===5)n.y=({sthat:.12,stclap:.52,stroll:.9})[n.key]??.5;
+        if(i===6)n.y=({strise:.05,stsigh:.35,stcut:.65,sthit:.95})[n.key]??.5;
       }
     });
     lastBeat=null;
@@ -138,7 +138,7 @@ function createTrackRoll(onSeek,onEdit){
     const right=left+bars*bar;
     for(let i=0;i<tracks.length;i++){
       const tr=tracks[i],list=tr.notes;
-      const y0=top+i*rh,thick=i===5?9:i===4?6:i===0||i===6?5:4;
+      const y0=top+i*rh,thick=i===4?9:i===3?6:i===5?5:4;
       let lo=0,hi=list.length,power=0;
       while(lo<hi){
         const mid=(lo+hi)>>1;
@@ -260,16 +260,15 @@ function createSynthEditor({sources,onApply,onHear,splitBank}) {
   const load=el('load'), file=el('file'), save=el('save')
   const phase=el('state'), status=el('status'), bank=el('import'), counter=el('count')
   const families=[
-    ['Voice & keys',[
-      ['stvoice','Vocal melody','Breath, vibrato and shifting vowel shapes carry the wordless melody. Try scaling p.vibrato down to steady held notes.'],
+    ['Keys',[
       ['ststrings','Hushed strings','Listen for the high strings after the first kick break. Try shortening the attack.'],
       ['sthorn','Wah chord','A slow filter sweep answers the muted guitar. Try changing the filter to soften the attack.']
     ]],
     ['Pulse & bass',[
       ['stpulse','Guitar chop','Each upstroke opens the filter for a fraction of a beat.'],
       ['stedge','Pick noise','Short bursts of noise mark the pick hitting the strings.'],
-      ['stsub','Pulsing sub','The bass alternates between low F and its octave.'],
-      ['streese','Filtered bass','Follow the long bass notes under the voice in Underwater.']
+      ['stsub','Pulsing sub','The first bar moves from E to F, the next from G to A.'],
+      ['streese','Filtered bass','Follow the long bass notes in Underwater.']
     ]],
     ['Drums',[
       ['stkick','Kick','Try softening the initial pitch sweep for a rounder attack.'],
@@ -278,8 +277,9 @@ function createSynthEditor({sources,onApply,onHear,splitBank}) {
       ['stroll','Snare roll','A short pickup leads into the first refrain.']
     ]],
     ['Transitions & mix',[
+      ['stdust','Record dust','Filtered surface noise with sparse clicks. Jump to the quiet kicks before Disco to hear it.'],
       ['strise','Air riser','A rising wash of air lifts the build.'],
-      ['stsigh','Reverse swell','Listen for the swell in the space around the vocal line.'],
+      ['stsigh','Reverse swell','Listen for the swell in the space before Disco.'],
       ['sthit','Impact','A low accent marks the return of the full groove.'],
       ['stcut','Drop mute','A wash of air cuts off the echoes just before the kick lands.'],
       ['ar_mix','Master mix','This affects the whole track. Keep the final limiter and start with small changes.']
@@ -537,7 +537,6 @@ function createSynthEditor({sources,onApply,onHear,splitBank}) {
     ['kick','Kick',1.45,'Kick level, including the initial attack'],
     ['bass','Bass',1.5,'Pulsing sub and filtered bass'],
     ['lead','Guitar',1.65,'Disco upstrokes and pick noise'],
-    ['voice','Voice',1.55,'Wordless vocal melody'],
     ['strings','Keys',1.65,'Strings and wah chords'],
     ['duck','Ducking',1,'How much the instruments dip under each kick'],
     ['space','Space',1.8,'Ambience and echo returns'],
@@ -619,8 +618,8 @@ function createSynthEditor({sources,onApply,onHear,splitBank}) {
     if(!next||next[0]>t+4)return 'Applied. Choose Hear in song to jump to this sound.'
     return 'Live · New notes use this version. Held notes finish naturally.'
   }
-  const cue={stvoice:24,ststrings:58,sthorn:8,stsub:8,streese:74,stpulse:8,stedge:8,
-    stkick:8,stclap:8,sthat:8,stroll:23,strise:6,stsigh:57,sthit:93,stcut:55,ar_mix:24}
+  const cue={ststrings:58,sthorn:8,stsub:8,streese:74,stpulse:8,stedge:8,
+    stkick:8,stclap:8,sthat:8,stroll:23,strise:6,stsigh:57,sthit:93,stcut:55,stdust:56,ar_mix:24}
   async function hear(name){
     if(busy)throw Error('Wait for the song to start.')
     const current=score||preview, preferred=cue[name]?barTime(current,cue[name]):0
@@ -691,6 +690,12 @@ function createSynthEditor({sources,onApply,onHear,splitBank}) {
     path.max=data.duration
     el('total').textContent=format(Math.round(data.duration))
     el('tempo').textContent=Math.round(240/data.bar*10)/10+' BPM'
+    const sub=data.events.find(e=>e[2]==='stsub')
+    if(sub){
+      const midi=69+12*Math.log2(sub[sub.indexOf('freq',6)+1]/440)
+      const cents=Math.round((midi-Math.round(midi))*100)
+      el('tuning').textContent=(cents>0?'+':'')+cents+' cents'
+    }
     markers.forEach(b=>b.querySelector('time').textContent=format(Math.round(chapterTime(data,b))))
   }
   function live(state){
